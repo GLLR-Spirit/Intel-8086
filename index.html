@@ -889,7 +889,7 @@ setExerciseMethod("Numération : addition en hexadécimal",{requiredTrace:["ADD"
 setExerciseMethod("Logique : appliquer un masque AND",{requiredTrace:["AND"],requiredOperands:[{op:"AND",args:["AL","0FH"]}]});
 setExerciseMethod("Soustraction et résultat nul",{requiredTrace:["SUB"],requiredOperands:[{op:"SUB",args:["AX","9"]}]});
 setExerciseMethod("XOR : basculer des bits",{requiredTrace:["XOR"],requiredOperands:[{op:"XOR",args:["AL","0AAH"]}]});
-setExerciseMethod("Segments : initialiser SS et BP",{requiredTrace:["MOV","MOV","MOV"],requiredOperands:[{op:"MOV",args:["SS","AX"]},{op:"MOV",args:["BP","10H"]}]});
+setExerciseMethod("Segments : initialiser SS et BP",{requiredTrace:["MOV","MOV","MOV"],requiredOperands:[{op:"MOV",args:["SS","AX"]},{op:"MOV",args:["BP","0010H"]}]});
 
 
 // Contrats de méthode complémentaires issus de la revue EX01–EX48.
