@@ -73,7 +73,7 @@ for(let index=0;index<48;index++){
     }
     if(requiredOperands.length){
       const first=requiredOperands[0];
-      const altered={...source,instructionTrace:(source.instructionTrace||[]).map(step=>step.op===first.op&&step.args.length===first.args.length&&step.args.every((arg,i)=>arg===first.args[i])?{...step,args:step.args.map((arg,i)=>i===0?"__ALTERED_OPERAND__":arg)}:step)};
+      const altered={...source,instructionTrace:(source.instructionTrace||[]).map(step=>step.op===first.op&&step.args.length===first.args.length&&step.args.every((arg,i)=>arg===first.args[i])?(first.args.length?{...step,args:step.args.map((arg,i)=>i===0?"__ALTERED_OPERAND__":arg)}:{...step,op:"__ALTERED_OPCODE__"}):step)};
       assert.equal(api.exerciseMethodSatisfied(index,altered),false,id+" must reject altered required operands");
     }
     const assembled=api.assembleProgram(guide.solution);
