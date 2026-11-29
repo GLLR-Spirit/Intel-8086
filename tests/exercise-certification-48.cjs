@@ -3,7 +3,7 @@ const vm = require("node:vm");
 const assert = require("node:assert/strict");
 
 const html = fs.readFileSync("index.html", "utf8");
-const match = html.match(/<script>([\\s\\S]*?)<\\/script>/);
+const match = html.match(/<script>([\s\S]*?)<\/script>/);
 assert.ok(match, "Inline application script must exist");
 const elements = new Map();
 function element(id) {
@@ -18,8 +18,8 @@ const context = {
 const injection = [
   "globalThis.__exerciseCertification = { exercises, executeAll, executeBinary, assembleProgram, parseProgram, exerciseMethodSatisfied, exerciseAdditionalOracle };",
   "})();"
-].join("\\n");
-const instrumented = match[1].replace(/\\}\\)\\(\\);\\s*$/, injection);
+].join("\n");
+const instrumented = match[1].replace(/\}\)\(\);\s*$/, injection);
 assert.notEqual(instrumented,match[1],"Application closure injection point must exist");
 vm.runInNewContext(instrumented,context,{timeout:30000});
 const api=context.__exerciseCertification;
@@ -45,7 +45,6 @@ for(let index=0;index<48;index++){
     assert.equal(exercise[3](source),true,id+" source correction satisfies functional validator");
     assert.equal(api.exerciseMethodSatisfied(index,source),true,id+" source correction demonstrates its required method");
     assert.equal(api.exerciseAdditionalOracle(index,source,guide.solution),true,id+" additional independent oracle");
-    const trace=source.instructionTrace||[];
     const stripped={...source,instructionTrace:[]};
     assert.equal(api.exerciseMethodSatisfied(index,stripped),false,id+" must reject a result-only trace bypass");
     const assembled=api.assembleProgram(guide.solution);
@@ -61,10 +60,10 @@ for(let index=0;index<48;index++){
     assert.equal(exercise[3](binary),true,id+" binary correction satisfies functional validator");
     assert.equal(api.exerciseMethodSatisfied(index,binary),true,id+" binary correction demonstrates required method");
     assert.equal(api.exerciseAdditionalOracle(index,binary,guide.solution),true,id+" binary additional oracle");
-    summary.push({id,title:exercise[0],instructions:trace.length,contracts:sequences.length});
-  }catch(error){failures.push(id+" ("+(exercise&&exercise[0]||"missing") + "): "+error.message);}
+    summary.push({id,title:exercise[0],instructions:(source.instructionTrace||[]).length,contracts:sequences.length});
+  }catch(error){failures.push(id+" ("+(exercise&&exercise[0]||"missing")+"): "+error.message);}
 }
 console.log("EXERCISE CERTIFICATION: "+summary.length+"/48 corrections passed source + binary + method + additional-oracle checks.");
-if(failures.length)console.error("CERTIFICATION FINDINGS:\\n"+failures.join("\\n"));
+if(failures.length)console.error("CERTIFICATION FINDINGS:\n"+failures.join("\n"));
 assert.deepEqual(failures,[],"All 48 exercises must satisfy complete automated certification contracts.");
 console.log("RESULT: 48/48 PASS — automated exercise certification gates satisfied.");
