@@ -1,0 +1,46 @@
+name: Certification intégrale des 48 exercices
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "tests/**"
+      - ".github/workflows/exercise-certification.yml"
+      - "docs/exercise-*.md"
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "tests/**"
+      - ".github/workflows/exercise-certification.yml"
+      - "docs/exercise-*.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: exercise-certification-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  certify-all-48-exercises:
+    name: Certifier individuellement EX01–EX48
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Simulateur — tests de non-régression
+        run: node tests/smoke.cjs
+      - name: Contrats pédagogiques et structure des 48 exercices
+        run: node tests/learning-quality.cjs
+      - name: Corrections guidées — exécution source/binaire et mutations négatives
+        run: node tests/course-example-differential.cjs
+      - name: Certification individuelle des 48 exercices
+        run: node tests/exercise-certification-48.cjs
