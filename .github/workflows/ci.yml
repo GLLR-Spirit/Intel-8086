@@ -219,6 +219,18 @@ jobs:
           exit 1
       - name: Run full desktop and mobile browser audit
         run: node tests/level3-browser-audit.cjs
+      - name: Verify XLAT through the real Step button
+        run: node tests/xlat-interactive-8086.cjs
+      - name: Verify XCHG through the real Step button
+        run: node tests/xchg-interactive-8086.cjs
+      - name: Verify LEA through the real Step button
+        run: node tests/lea-interactive-8086.cjs
+      - name: Verify LDS and LES through the real Step button
+        run: node tests/lds-les-interactive-8086.cjs
+      - name: Verify far CALL/RETF through the real Step button
+        run: node tests/call-ret-interactive-8086.cjs
+      - name: Verify indirect near/far CALL through Step and binary execution
+        run: node tests/call-indirect-interactive-8086.cjs
       - name: Upload browser audit screenshots
         if: always()
         uses: actions/upload-artifact@v4
