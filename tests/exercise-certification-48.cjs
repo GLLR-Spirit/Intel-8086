@@ -62,6 +62,23 @@ for(let index=0;index<48;index++){
     summary.push({id,title:exercise[0],instructions:(source.instructionTrace||[]).length,contracts:sequences.length});
   }catch(error){failures.push(id+" ("+(exercise&&exercise[0]||"missing")+"): "+error.message);}
 }
+const branchScenarios = [
+  {index:3, replace:["MOV BX, 15","MOV BX, 14"], register:"CX", expected:0, label:"EX04 unequal comparison path"},
+  {index:13, replace:["MOV AL, 0FCh","MOV AL, 4"], register:"CX", expected:0, label:"EX14 signed branch not-taken path"},
+  {index:18, replace:["MOV AX, 8","MOV AX, 2"], register:"DX", expected:0, label:"EX19 less-or-equal path"},
+  {index:19, replace:["MOV AL, 0FCh","MOV AL, 4"], register:"DX", expected:0, label:"EX20 signed comparison false path"},
+  {index:20, replace:["MOV AX, 17","MOV AX, 30"], register:"DX", expected:30, label:"EX21 maximum left operand path"}
+];
+for(const scenario of branchScenarios){
+  const source=api.exercises[scenario.index][4].solution;
+  assert.ok(source.includes(scenario.replace[0]),scenario.label+" fixture must match its reference source");
+  const variant=source.replace(scenario.replace[0],scenario.replace[1]);
+  const state=api.executeAll(variant);
+  assert.ok(!state.error,scenario.label+" must execute: "+String(state.error||""));
+  assert.equal(state.reg[scenario.register],scenario.expected,scenario.label+" expected "+scenario.register);
+}
+console.log("Branch-path certification: "+branchScenarios.length+"/"+branchScenarios.length+" alternate scenarios PASS.");
+
 console.log("EXERCISE CERTIFICATION: "+summary.length+"/48 corrections passed source + binary + method + additional-oracle checks.");
 if(failures.length)console.error("CERTIFICATION FINDINGS:\n"+failures.join("\n"));
 assert.deepEqual(failures,[],"All 48 exercises must satisfy complete automated certification contracts.");
