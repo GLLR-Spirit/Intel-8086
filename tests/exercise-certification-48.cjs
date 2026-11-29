@@ -56,7 +56,17 @@ for(let index=0;index<48;index++){
     // Required operand tuples are an ordered subsequence, not an unordered bag.
     const requiredOperands=metadata.requiredOperands||[];
     if(requiredOperands.length>1){
-      const reversed={...source,instructionTrace:(source.instructionTrace||[]).slice().reverse()};
+      const matched=[];
+      let cursor=0;
+      for(const step of source.instructionTrace||[]){
+        const expected=requiredOperands[cursor];
+        if(expected&&step.op===expected.op&&step.args.length===expected.args.length&&step.args.every((arg,i)=>arg===expected.args[i])){
+          matched.push(step);cursor++;
+          if(cursor===requiredOperands.length)break;
+        }
+      }
+      assert.equal(cursor,requiredOperands.length,id+" reference trace must contain ordered operand contract");
+      const reversed={...source,instructionTrace:matched.reverse()};
       assert.equal(api.exerciseMethodSatisfied(index,reversed),false,id+" must reject reversed required operand order");
     }
     if(requiredOperands.length){
