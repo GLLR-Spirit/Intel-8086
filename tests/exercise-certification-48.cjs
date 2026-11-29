@@ -75,6 +75,9 @@ for(let index=0;index<48;index++){
       assert.equal(api.exerciseMethodSatisfied(index,altered),false,id+" must reject altered required operands");
     }
     const assembled=api.assembleProgram(guide.solution);
+    const haltRows=(assembled.rows||[]).filter(row=>/^HLT$/i.test(row.instruction||""));
+    assert.equal(haltRows.length,1,id+" correction must have exactly one explicit HLT termination");
+    assert.equal(source.reg.IP,(haltRows[0].offset+haltRows[0].size)&65535,id+" source execution must stop immediately after HLT");
     const parsed=api.parseProgram(guide.solution);
     const mem={};
     for(const [vectorText,label] of Object.entries(parsed.vectors||{})){
