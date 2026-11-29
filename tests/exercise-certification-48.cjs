@@ -90,6 +90,12 @@ for(let index=0;index<48;index++){
     assert.equal(haltRows.length,1,id+" correction must have exactly one explicit HLT termination");
     assert.equal(source.reg.IP,(haltRows[0].offset+haltRows[0].size)&65535,id+" source execution must stop immediately after HLT");
     const parsed=api.parseProgram(guide.solution);
+    const vectorContracts={32:0x30,45:0x30,46:0x30,47:0x31};
+    if(Object.prototype.hasOwnProperty.call(vectorContracts,index)){
+      const vector=vectorContracts[index];
+      assert.equal(parsed.vectors&&parsed.vectors[String(vector)],"HANDLER",id+" must declare its exact software interrupt vector and handler");
+    }
+    if(index===33)assert.equal(assembled.ports&&assembled.ports[0x20],0x55,"EX34 must declare port 20h with seed value 55h");
     const mem={};
     for(const [vectorText,label] of Object.entries(parsed.vectors||{})){
       const vector=Number(vectorText),offset=assembled.symbols[label],base=vector*4;
