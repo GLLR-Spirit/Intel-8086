@@ -47,6 +47,23 @@ for(let index=0;index<48;index++){
     assert.equal(api.exerciseAdditionalOracle(index,source,guide.solution),true,id+" additional independent oracle");
     const stripped={...source,instructionTrace:[]};
     assert.equal(api.exerciseMethodSatisfied(index,stripped),false,id+" must reject a result-only trace bypass");
+    // Every declared opcode requirement must be indispensable to the contract.
+    for(const sequence of sequences){
+      const removed=sequence[0];
+      const mutated={...source,instructionTrace:(source.instructionTrace||[]).filter(step=>step.op!==removed)};
+      assert.equal(api.exerciseMethodSatisfied(index,mutated),false,id+" must reject removal of required opcode "+removed);
+    }
+    // Required operand tuples are an ordered subsequence, not an unordered bag.
+    const requiredOperands=metadata.requiredOperands||[];
+    if(requiredOperands.length>1){
+      const reversed={...source,instructionTrace:(source.instructionTrace||[]).slice().reverse()};
+      assert.equal(api.exerciseMethodSatisfied(index,reversed),false,id+" must reject reversed required operand order");
+    }
+    if(requiredOperands.length){
+      const first=requiredOperands[0];
+      const altered={...source,instructionTrace:(source.instructionTrace||[]).map(step=>step.op===first.op&&step.args.length===first.args.length&&step.args.every((arg,i)=>arg===first.args[i])?{...step,args:step.args.map((arg,i)=>i===0?"__ALTERED_OPERAND__":arg)}:step)};
+      assert.equal(api.exerciseMethodSatisfied(index,altered),false,id+" must reject altered required operands");
+    }
     const assembled=api.assembleProgram(guide.solution);
     const parsed=api.parseProgram(guide.solution);
     const mem={};
