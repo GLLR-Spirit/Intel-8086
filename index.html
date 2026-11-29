@@ -910,6 +910,25 @@ Object.keys(exerciseTraceContracts).forEach(function(rawIndex){
  setExerciseTraceAt(Number(rawIndex),exerciseTraceContracts[rawIndex]);
 });
 
+// Contrats de méthode exhaustifs complétant la couverture EX01–EX48.
+setExerciseMethod("Architecture : transfert entre registres",{requiredTrace:["MOV","MOV"],requiredOperands:[{op:"MOV",args:["AX","1234H"]},{op:"MOV",args:["BX","AX"]}]});
+setExerciseMethod("Registres : modifier un octet",{requiredTrace:["MOV","MOV"],requiredOperands:[{op:"MOV",args:["AX","1234H"]},{op:"MOV",args:["AL","56H"]}]});
+setExerciseMethod("MOV : respecter destination et source",{requiredTrace:["MOV","MOV"],requiredOperands:[{op:"MOV",args:["AX","25"]},{op:"MOV",args:["BX","AX"]}]});
+setExerciseMethod("Segments : initialiser DS",{requiredTrace:["MOV","MOV","MOV"],requiredOperands:[{op:"MOV",args:["AX","1000H"]},{op:"MOV",args:["DS","AX"]},{op:"MOV",args:["BX","0010H"]}]});
+setExerciseMethod("Débogage : suivre les deux chemins",{requiredTrace:["CMP","JLE","MOV","JMP"],requiredOperands:[{op:"CMP",args:["AX","BX"]},{op:"JLE",args:["PAS_SUPERIEUR"]}]});
+setExerciseMethod("Raisonnement : comparaison signée",{requiredTrace:["CMP","JL","MOV"],requiredOperands:[{op:"CMP",args:["AL","BL"]},{op:"JL",args:["INFERIEUR"]}]});
+setExerciseMethod("Programme à compléter : calculer le maximum",{requiredTrace:["CMP","JGE","MOV","JMP"],requiredOperands:[{op:"CMP",args:["AX","BX"]},{op:"JGE",args:["AX_MAX"]}]});
+setExerciseMethod("Débogage : corriger une boucle",{requiredTrace:["ADD","LOOP"],requiredOperands:[{op:"ADD",args:["AX","3"]},{op:"LOOP",args:["BOUCLE"]}]});
+setExerciseMethod("Débogage : réparer l’ordre d’un échange",{requiredTrace:["MOV","MOV","MOV","MOV","MOV"],requiredOperands:[{op:"MOV",args:["DX","AX"]},{op:"MOV",args:["AX","BX"]},{op:"MOV",args:["BX","DX"]}]});
+setExerciseMethod("Problème complet : somme des nombres pairs",{requiredTrace:["TEST","JNZ","ADD","INC","LOOP"],requiredOperands:[{op:"TEST",args:["BX","1"]},{op:"JNZ",args:["IMPAIR"]},{op:"ADD",args:["AX","BX"]}]});
+setExerciseMethod("Saut direct : vérifier la cible",{requiredTrace:["MOV","JMP","MOV","HLT"],requiredOperands:[{op:"JMP",args:["SUITE"]}]});
+setExerciseMethod("Encodage : vérifier MOV immédiat",{requiredTrace:["MOV","HLT"],requiredOperands:[{op:"MOV",args:["AX","1234H"]}]});
+setExerciseMethod("ModR/M : écrire puis relire une donnée",{requiredTrace:["MOV","MOV","MOV","MOV","HLT"],requiredOperands:[{op:"MOV",args:["BX","0100H"]},{op:"MOV",args:["SI","2"]}]});
+setExerciseMethod("Assembleur et désassembleur : branchement symbolique",{requiredTrace:["JMP","MOV","HLT"],requiredOperands:[{op:"JMP",args:["FIN"]},{op:"MOV",args:["AX","1234H"]}]});
+setExerciseMethod("Préfixe de segment : distinguer DS et ES",{requiredTrace:["MOV","MOV","MOV","MOV","MOV","MOV","MOV","MOV","MOV","HLT"]});
+setExerciseMethod("Optimisation : préserver le résultat et reconnaître les limites",{requiredTrace:["SHL","HLT"],requiredOperands:[{op:"SHL",args:["AX","1"]}]});
+setExerciseMethod("Projet de synthèse : somme d'un tableau en mémoire",{requiredTrace:["ADD","ADD","LOOP","MOV"],requiredOperands:[{op:"ADD",args:["AX","WORD PTR [SI]"]},{op:"ADD",args:["SI","2"]}]});
+
 function exerciseMethodSatisfied(index,state){
  var metadata=exercises[index]&&exercises[index][5]||{},trace=state&&state.instructionTrace||[];
  var sequences=(metadata.requiredTrace?[metadata.requiredTrace]:[]).concat(metadata.requiredTraces||[]);
