@@ -127,12 +127,27 @@ const path = require("node:path");
     const finalCount=final.reduce((n,g)=>n+g.length,0);
     if(intermediateCount!==54) failures.push("Questions intermédiaires : "+intermediateCount+"/54");
     if(finalCount!==60) failures.push("Questions finales : "+finalCount+"/60");
-    const requiredTraceChecks=Object.entries(api.exerciseTraceContracts).map(([rawIndex,sequence])=>{
-      const index=Number(rawIndex),source=api.exercises[index][4].solution,state=api.executeAll(source);
-      return {index,sequence,valid:!state.error&&api.exerciseMethodSatisfied(index,state)};
+    const requiredTraceChecks=api.exercises.map((exercise,index)=>{
+      const source=exercise[4].solution,state=api.executeAll(source),metadata=exercise[5]||{};
+      const sequences=(metadata.requiredTrace?[metadata.requiredTrace]:[]).concat(metadata.requiredTraces||[]);
+      const valid=!state.error&&sequences.length>0&&api.exerciseMethodSatisfied(index,state);
+      const emptyRejected=!api.exerciseMethodSatisfied(index,{...state,instructionTrace:[]});
+      const opcodeMutationsRejected=sequences.every(sequence=>
+        !api.exerciseMethodSatisfied(index,{...state,instructionTrace:(state.instructionTrace||[]).filter(step=>step.op!==sequence[0])}));
+      let operandMutationRejected=true;
+      const operands=metadata.requiredOperands||[];
+      if(operands.length){
+        const expected=operands[0];
+        const altered={...state,instructionTrace:(state.instructionTrace||[]).map(step=>
+          step.op===expected.op&&step.args.length===expected.args.length&&step.args.every((arg,i)=>arg===expected.args[i])
+            ?{...step,args:step.args.map((arg,i)=>i===0?"__ALTERED_OPERAND__":arg)}:step)};
+        operandMutationRejected=!api.exerciseMethodSatisfied(index,altered);
+      }
+      return {index,title:exercise[0],valid,emptyRejected,opcodeMutationsRejected,operandMutationRejected};
     });
-    if(requiredTraceChecks.length!==21||requiredTraceChecks.some(item=>!item.valid))
-      failures.push("Les 21 contrats de méthode doivent être observés dans la trace réellement exécutée : "+JSON.stringify(requiredTraceChecks));
+    if(requiredTraceChecks.length!==48||requiredTraceChecks.some(item=>
+      !item.valid||!item.emptyRejected||!item.opcodeMutationsRejected||!item.operandMutationRejected))
+      failures.push("Les 48 contrats de méthode doivent réussir et rejeter les traces/operandes altérés : "+JSON.stringify(requiredTraceChecks));
     const callSource=api.exercises[26][4].solution,callState=api.executeAll(callSource);
     const callWithoutExecutionRejected=!api.exerciseMethodSatisfied(26,{...callState,instructionTrace:callState.instructionTrace.filter(item=>item.op!=="CALL")});
     const retSource=api.exercises[40][4].solution,retState=api.executeAll(retSource);
@@ -394,7 +409,7 @@ const path = require("node:path");
   assert.ok(exerciseEditorialAudit.variants.every(item=>item.valid),"All nine alternative data paths must behave as expected: "+JSON.stringify(exerciseEditorialAudit.variants));
   assert.ok(exerciseEditorialAudit.oracle35&&exerciseEditorialAudit.oracle35RejectsWrong,"EX35 must enforce exact machine-code bytes.");
   assert.ok(exerciseEditorialAudit.oracle37&&exerciseEditorialAudit.oracle37RejectsWrong,"EX37 must enforce disassembly boundaries and reject a missing jump/NOP.");
-  console.log("Exercise editorial metadata: 48/48; filter matrix: 1,554/1,554; branch variants: 9/9; EX35/EX37 binary oracles PASS.");
+  console.log("Exercise editorial metadata: 48/48; filter matrix: 1,554/1,554; branch variants: 9/9; method contracts + negative mutations: 48/48; EX35/EX37 binary oracles PASS.");
   console.log("Keyboard navigation, focus retention/transfer, course, exercise filter and editor activation PASS.");
 
   // Course example hand-off must load the selected lesson's exact source into the editor.
