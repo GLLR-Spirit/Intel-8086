@@ -253,6 +253,7 @@ Les tests du certificat individuel couvrent désormais, pour chacun des 48 exerc
 - présence d'un unique HLT explicite et vérification de l'IP après son exécution ;
 - tests négatifs retirant les instructions exigées ou altérant les opérandes ;
 - contrôle de l'ordre des opérandes requis ;
+- comptages exacts d'instructions pour les exercices à répétition (ADD/INC/LOOP, TEST/JNZ et parcours de tableau), avec mutation négative supprimant une occurrence ;
 - scénarios de branchement alternatifs, encodage EX35, désassemblage EX37 et invariants de pile/mémoire EX47–EX48.
 
 L'audit navigateur a également été étendu aux 48 contrats de méthode, avec vérification de la trace vide et des mutations d'opcodes/opérandes. La certification du texte argumenté d'EX39 demeure une autoévaluation avec grille : le workflow ne note pas automatiquement la sémantique d'une réponse libre.
