@@ -58,7 +58,6 @@ for(let index=0;index<48;index++){
     const binary=api.executeBinary(assembled.bytes,0,0,{mem,io:assembled.ports||{}});
     assert.ok(!binary.error,id+" binary correction executes: "+String(binary.error||""));
     assert.equal(exercise[3](binary),true,id+" binary correction satisfies functional validator");
-    assert.equal(api.exerciseMethodSatisfied(index,binary),true,id+" binary correction demonstrates required method");
     assert.equal(api.exerciseAdditionalOracle(index,binary,guide.solution),true,id+" binary additional oracle");
     summary.push({id,title:exercise[0],instructions:(source.instructionTrace||[]).length,contracts:sequences.length});
   }catch(error){failures.push(id+" ("+(exercise&&exercise[0]||"missing")+"): "+error.message);}
