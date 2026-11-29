@@ -879,6 +879,18 @@ setExerciseMethod("DIV : quotient et reste sur 8 bits",{requiredTrace:["DIV"],re
 setExerciseMethod("Chaînes : copier deux octets avec REP MOVSB",{requiredTrace:["REP_MOVSB"]});
 setExerciseMethod("Chaînes : rechercher 42h avec REPNE SCASB",{requiredTrace:["REPNE_SCASB"]});
 setExerciseMethod("Interruption logicielle : INT et IRET",{requiredTrace:["INT","MOV","IRET"],requiredOperands:[{op:"INT",args:["30H"]},{op:"MOV",args:["AX","1234H"]},{op:"IRET",args:[]}]});
+ 
+// Contrats supplémentaires : les prédicats de résultat seuls ne suffisent pas
+// lorsque l'énoncé impose explicitement une instruction ou un ordre de transferts.
+setExerciseMethod("Additionner deux nombres",{requiredTrace:["ADD"],requiredOperands:[{op:"ADD",args:["AX","BX"]}]});
+setExerciseMethod("Échanger deux valeurs",{requiredTrace:["MOV","MOV","MOV"],requiredOperands:[{op:"MOV",args:["DX","AX"]},{op:"MOV",args:["AX","BX"]},{op:"MOV",args:["BX","DX"]}]});
+setExerciseMethod("Comparer deux valeurs",{requiredTrace:["CMP","JE","MOV"],requiredOperands:[{op:"CMP",args:["AX","BX"]},{op:"JE",args:["EGAL"]},{op:"MOV",args:["CX","1"]}]});
+setExerciseMethod("Numération : addition en hexadécimal",{requiredTrace:["ADD"],requiredOperands:[{op:"ADD",args:["AL","BL"]}]});
+setExerciseMethod("Logique : appliquer un masque AND",{requiredTrace:["AND"],requiredOperands:[{op:"AND",args:["AL","0FH"]}]});
+setExerciseMethod("Soustraction et résultat nul",{requiredTrace:["SUB"],requiredOperands:[{op:"SUB",args:["AX","9"]}]});
+setExerciseMethod("XOR : basculer des bits",{requiredTrace:["XOR"],requiredOperands:[{op:"XOR",args:["AL","0AAH"]}]});
+setExerciseMethod("Segments : initialiser SS et BP",{requiredTrace:["MOV","MOV","MOV"],requiredOperands:[{op:"MOV",args:["SS","AX"]},{op:"MOV",args:["BP","10H"]}]});
+
 
 // Contrats de méthode complémentaires issus de la revue EX01–EX48.
 // Les séquences sont contrôlées sur la trace réellement exécutée (pas sur le texte source).
