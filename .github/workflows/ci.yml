@@ -226,3 +226,23 @@ jobs:
           name: intel8086-course-browser-audit
           path: artifacts/
           if-no-files-found: warn
+
+  exercise-certification-48:
+    name: Certification intégrale EX01–EX48
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Simulateur — tests de non-régression
+        run: node tests/smoke.cjs
+      - name: Contrats pédagogiques et structure des exercices
+        run: node tests/learning-quality.cjs
+      - name: Corrections — source/binaire et mutations négatives
+        run: node tests/course-example-differential.cjs
+      - name: Certification individuelle des 48 exercices
+        run: node tests/exercise-certification-48.cjs
