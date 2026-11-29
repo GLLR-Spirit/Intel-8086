@@ -939,7 +939,7 @@ setExerciseMethod("Pile : ordre LIFO",{requiredOperands:[{op:"PUSH",args:["AX"]}
 setExerciseMethod("Débogage : suivre les deux chemins",{requiredOperands:[{op:"CMP",args:["AX","BX"]},{op:"JLE",args:["PAS_SUPERIEUR"]},{op:"MOV",args:["DX","1"]},{op:"JMP",args:["FIN"]}]});
 setExerciseMethod("Raisonnement : comparaison signée",{requiredOperands:[{op:"CMP",args:["AL","BL"]},{op:"JL",args:["INFERIEUR"]},{op:"MOV",args:["DX","1"]}]});
 setExerciseMethod("Programme à compléter : calculer le maximum",{requiredOperands:[{op:"CMP",args:["AX","BX"]},{op:"JGE",args:["AX_MAX"]},{op:"MOV",args:["DX","BX"]},{op:"JMP",args:["FIN"]}]});
-setExerciseMethod("Défi expert : copie de mots en sens décroissant",{requiredOperands:[{op:"MOV",args:["SI","0102H"]},{op:"MOV",args:["DI","0202H"]},{op:"MOV",args:["CX","2"]}]});
+setExerciseMethod("Défi expert : copie de mots en sens décroissant",{requiredOperands:[{op:"MOV",args:["SI","0102H"]},{op:"MOV",args:["DI","0202H"]},{op:"MOV",args:["CX","2"]},{op:"STD",args:[]},{op:"CLD",args:[]}]});
 setExerciseMethod("Saut direct : vérifier la cible",{requiredOperands:[{op:"MOV",args:["AX","1"]},{op:"JMP",args:["SUITE"]},{op:"MOV",args:["BX","3"]}]});
 setExerciseMethod("Paramètre sur pile : lire avec BP",{requiredOperands:[{op:"PUSH",args:["AX"]},{op:"CALL",args:["DOUBLE_PARAM"]},{op:"PUSH",args:["BP"]},{op:"MOV",args:["BP","SP"]},{op:"MOV",args:["AX","WORD PTR [BP+4]"]},{op:"ADD",args:["AX","AX"]},{op:"POP",args:["BP"]},{op:"RET",args:["2"]}]});
 setExerciseMethod("Programmation modulaire : deux routines",{requiredOperands:[{op:"CALL",args:["ADD_BX"]},{op:"ADD",args:["AX","BX"]},{op:"RET",args:[]},{op:"CALL",args:["DOUBLE"]},{op:"ADD",args:["AX","AX"]},{op:"RET",args:[]}]});
