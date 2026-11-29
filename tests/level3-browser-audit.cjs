@@ -140,7 +140,7 @@ const path = require("node:path");
         const expected=operands[0];
         const altered={...state,instructionTrace:(state.instructionTrace||[]).map(step=>
           step.op===expected.op&&step.args.length===expected.args.length&&step.args.every((arg,i)=>arg===expected.args[i])
-            ?{...step,args:step.args.map((arg,i)=>i===0?"__ALTERED_OPERAND__":arg)}:step)};
+            ?(expected.args.length?{...step,args:step.args.map((arg,i)=>i===0?"__ALTERED_OPERAND__":arg)}:{...step,op:"__ALTERED_OPCODE__"}):step)};
         operandMutationRejected=!api.exerciseMethodSatisfied(index,altered);
       }
       return {index,title:exercise[0],valid,emptyRejected,opcodeMutationsRejected,operandMutationRejected};
