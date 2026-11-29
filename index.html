@@ -937,9 +937,12 @@ function exerciseMethodSatisfied(index,state){
   for(var i=0;i<trace.length&&cursor<required.length;i++){if(trace[i].op===required[cursor])cursor++;}
   if(cursor!==required.length)return false;
  }
- return (metadata.requiredOperands||[]).every(function(expected){
-  return trace.some(function(actual){return actual.op===expected.op&&actual.args.length===expected.args.length&&actual.args.every(function(arg,i){return arg===expected.args[i];});});
- });
+ var expectedOperands=metadata.requiredOperands||[],operandCursor=0;
+ for(var t=0;t<trace.length&&operandCursor<expectedOperands.length;t++){
+  var expected=expectedOperands[operandCursor],actual=trace[t];
+  if(actual.op===expected.op&&actual.args.length===expected.args.length&&actual.args.every(function(arg,i){return arg===expected.args[i];}))operandCursor++;
+ }
+ return operandCursor===expectedOperands.length;
 }
 function exerciseAdditionalOracle(index,state,source){
  var encodedState=assembleProgram(source),haltRow=encodedState.rows.find(function(row){return /^HLT$/i.test(row.instruction||"");});
