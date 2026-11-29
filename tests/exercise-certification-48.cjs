@@ -57,6 +57,12 @@ for(let index=0;index<48;index++){
     }
     // Required operand tuples are an ordered subsequence, not an unordered bag.
     const requiredOperands=metadata.requiredOperands||[];
+    for(const requirement of metadata.requiredOperandCounts||[]){
+      const matches=(source.instructionTrace||[]).filter(step=>step.op===requirement.op&&step.args.length===requirement.args.length&&step.args.every((arg,i)=>arg===requirement.args[i]));
+      assert.equal(matches.length,requirement.count,id+" exact executed count for "+requirement.op+" "+requirement.args.join(","));
+      const removedOne={...source,instructionTrace:(source.instructionTrace||[]).filter((step,index)=>!(step.op===requirement.op&&step.args.length===requirement.args.length&&step.args.every((arg,i)=>arg===requirement.args[i])&&index===(source.instructionTrace||[]).findIndex(candidate=>candidate.op===requirement.op&&candidate.args.length===requirement.args.length&&candidate.args.every((arg,i)=>arg===requirement.args[i])))};
+      assert.equal(api.exerciseMethodSatisfied(index,removedOne),false,id+" must reject a missing counted instruction "+requirement.op);
+    }
     if(requiredOperands.length>1){
       const matched=[];
       let cursor=0;
