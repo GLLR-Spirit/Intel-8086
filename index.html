@@ -961,6 +961,15 @@ setExerciseMethod("Interruptions : exécuter un gestionnaire logiciel",{required
 setExerciseMethod("Intégration : copier, vérifier et signaler par interruption",{requiredOperands:[{op:"MOV",args:["SI","0100H"]},{op:"MOV",args:["DI","0200H"]},{op:"MOV",args:["CX","3"]},{op:"CLD",args:[]},{op:"PUSH",args:["BX"]},{op:"CMP",args:["BYTE PTR ES:[0201H]","22H"]},{op:"POP",args:["BX"]},{op:"INT",args:["30H"]},{op:"MOV",args:["AX","DX"]},{op:"IRET",args:[]}]});
 setExerciseMethod("Intégration : parcours inverse et contrôle de mot",{requiredOperands:[{op:"MOV",args:["SI","0102H"]},{op:"MOV",args:["DI","0202H"]},{op:"MOV",args:["CX","2"]},{op:"STD",args:[]},{op:"CLD",args:[]},{op:"PUSH",args:["BX"]},{op:"CMP",args:["WORD PTR ES:[0200H]","5678H"]},{op:"POP",args:["BX"]},{op:"INT",args:["31H"]},{op:"MOV",args:["AX","DX"]},{op:"IRET",args:[]}]});
 
+// Comptages exacts pour les exercices où la répétition fait partie de la compétence.
+setExerciseMethod("Somme répétée",{requiredOperandCounts:[{op:"ADD",args:["AX","5"],count:4},{op:"LOOP",args:["DEBUT"],count:4}]});
+setExerciseMethod("Somme de 1 à 6",{requiredOperandCounts:[{op:"ADD",args:["AX","BX"],count:6},{op:"INC",args:["BX"],count:6},{op:"LOOP",args:["DEBUT"],count:6}]});
+setExerciseMethod("Boucle : somme de 1 à 4",{requiredOperandCounts:[{op:"ADD",args:["AX","BX"],count:4},{op:"INC",args:["BX"],count:4},{op:"LOOP",args:["SOMME"],count:4}]});
+setExerciseMethod("Débogage : corriger une boucle",{requiredOperandCounts:[{op:"ADD",args:["AX","3"],count:4},{op:"LOOP",args:["BOUCLE"],count:4}]});
+setExerciseMethod("Problème complet : somme des nombres pairs",{requiredOperandCounts:[{op:"TEST",args:["BX","1"],count:6},{op:"JNZ",args:["IMPAIR"],count:6},{op:"ADD",args:["AX","BX"],count:3},{op:"INC",args:["BX"],count:6},{op:"LOOP",args:["BOUCLE"],count:6}]});
+setExerciseMethod("Projet de synthèse : somme d'un tableau en mémoire",{requiredOperandCounts:[{op:"ADD",args:["AX","WORD PTR [SI]"],count:3},{op:"ADD",args:["SI","2"],count:3},{op:"LOOP",args:["SOMME"],count:3}]});
+
+
 
 function exerciseMethodSatisfied(index,state){
  var metadata=exercises[index]&&exercises[index][5]||{},trace=state&&state.instructionTrace||[];
@@ -975,7 +984,14 @@ function exerciseMethodSatisfied(index,state){
   var expected=expectedOperands[operandCursor],actual=trace[t];
   if(actual.op===expected.op&&actual.args.length===expected.args.length&&actual.args.every(function(arg,i){return arg===expected.args[i];}))operandCursor++;
  }
- return operandCursor===expectedOperands.length;
+ if(operandCursor!==expectedOperands.length)return false;
+ var requiredCounts=metadata.requiredOperandCounts||[];
+ return requiredCounts.every(function(requirement){
+  var matches=trace.filter(function(actual){
+   return actual.op===requirement.op&&actual.args.length===requirement.args.length&&actual.args.every(function(arg,i){return arg===requirement.args[i];});
+  }).length;
+  return matches===requirement.count;
+ });
 }
 function exerciseAdditionalOracle(index,state,source){
  var encodedState=assembleProgram(source),haltRow=encodedState.rows.find(function(row){return /^HLT$/i.test(row.instruction||"");});
