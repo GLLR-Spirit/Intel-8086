@@ -62,6 +62,24 @@ for(let index=0;index<48;index++){
     summary.push({id,title:exercise[0],instructions:(source.instructionTrace||[]).length,contracts:sequences.length});
   }catch(error){failures.push(id+" ("+(exercise&&exercise[0]||"missing")+"): "+error.message);}
 }
+// The optimization exercise includes a conceptual answer rubric in addition to its executable SHL check.
+const optimization=api.exercises[38]&&api.exercises[38][6];
+assert.ok(optimization&&typeof optimization.prompt==="string"&&optimization.prompt.trim(),"EX39 must provide a written reasoning prompt.");
+assert.ok(Array.isArray(optimization.criteria)&&optimization.criteria.length>=3&&optimization.criteria.every(item=>typeof item==="string"&&item.trim()),"EX39 must expose a concrete self-assessment rubric.");
+assert.ok(typeof optimization.modelAnswer==="string"&&optimization.modelAnswer.trim(),"EX39 must provide a technically grounded model answer.");
+
+// The integration exercises must prove preservation of a non-zero sentinel, not merely an unchanged zero.
+for(const index of [46,47]){
+  const exercise=api.exercises[index],state=api.executeAll(exercise[4].solution);
+  assert.ok(!state.error,"EX"+(index+1)+" sentinel reference program executes");
+  assert.equal(state.reg.BX,0xBEEF,"EX"+(index+1)+" must restore the non-zero BX sentinel");
+  const corrupted={...state,reg:{...state.reg,BX:0}};
+  assert.equal(exercise[3](corrupted),false,"EX"+(index+1)+" validator must reject loss of the BX sentinel");
+  assert.equal(state.reg.SP,0xFFFE,"EX"+(index+1)+" must restore SP");
+  assert.equal(state.stack.length,0,"EX"+(index+1)+" must leave the logical stack empty");
+}
+console.log("EX39 written-reasoning rubric and EX47–EX48 BX/SP preservation oracles PASS.");
+
 const branchScenarios = [
   {index:3, replace:["MOV BX, 15","MOV BX, 14"], register:"CX", expected:0, label:"EX04 unequal comparison path"},
   {index:13, replace:["MOV AL, 0FCh","MOV AL, 4"], register:"CX", expected:0, label:"EX14 signed branch not-taken path"},
