@@ -942,6 +942,8 @@ function exerciseMethodSatisfied(index,state){
  });
 }
 function exerciseAdditionalOracle(index,state,source){
+ var encodedState=assembleProgram(source),haltRow=encodedState.rows.find(function(row){return /^HLT$/i.test(row.instruction||"");});
+ if(haltRow&&(!state||!state.reg||state.reg.IP!==((haltRow.offset+haltRow.size)&65535)))return false;
  if(index===32)return !!state&&state.reg&&state.reg.IP===0x0006;
  if(index===34){var encoded=assembleProgram(source);return encoded.bytes.join(",")==="184,52,18,244";}
  if(index===36){var encoded=assembleProgram(source),decoded=disassembleBytes(encoded.bytes),rows=decoded.rows;return encoded.bytes.join(",")==="235,1,144,184,52,18,244"&&rows.length===4&&rows.map(function(row){return row.size;}).join(",")==="2,1,3,1"&&/^JMP/.test(rows[0].instruction)&&/^NOP$/.test(rows[1].instruction)&&/^MOV AX, 1234h$/i.test(rows[2].instruction)&&/^HLT$/.test(rows[3].instruction);}
