@@ -40,6 +40,8 @@ for(let index=0;index<48;index++){
     const sequences=(metadata.requiredTrace?[metadata.requiredTrace]:[]).concat(metadata.requiredTraces||[]);
     assert.ok(sequences.length>0&&sequences.every(seq=>Array.isArray(seq)&&seq.length>0),
       id+" must have an explicit executed-method contract");
+    assert.ok(Array.isArray(metadata.requiredOperands)&&metadata.requiredOperands.length>0,
+      id+" must have ordered, exact executed-operand requirements");
     const source=api.executeAll(guide.solution);
     assert.ok(!source.error,id+" source correction executes: "+String(source.error||""));
     assert.equal(exercise[3](source),true,id+" source correction satisfies functional validator");
