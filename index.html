@@ -1008,26 +1008,175 @@ setExerciseMethod("Projet de synthèse : somme d'un tableau en mémoire",{requir
 
 
 
+
+// Ported method contracts from PR #11; entries absent from the post-PR #13
+// exercise catalogue are intentionally excluded pending exercise-content reconciliation.
+setExerciseMethod("Additionner deux nombres",{requiredOperandSequences:[[{op:"ADD",args:["AX","BX"]}]]});
+setExerciseMethod("Échanger deux valeurs",{requiredOperandSequences:[[
+ {op:"MOV",args:["DX","AX"]},{op:"MOV",args:["AX","BX"]},{op:"MOV",args:["BX","DX"]}
+]]});
+setExerciseMethod("Comparer deux valeurs",{
+ requiredOperandSequences:[[{op:"CMP",args:["AX","BX"]}]],
+ requiredAnyOps:[["JE","JZ","JNE","JNZ"]]
+});
+setExerciseMethod("Architecture : transfert entre registres",{requiredOperandSequences:[[
+ {op:"MOV",args:["AX","1234H"]},{op:"MOV",args:["BX","AX"]}
+]]});
+setExerciseMethod("Numération : addition en hexadécimal",{requiredOperandSequences:[[{op:"ADD",args:["AL","BL"]}]]});
+setExerciseMethod("Registres : modifier un octet",{requiredOperandSequences:[[
+ {op:"MOV",args:["AX","1234H"]},{op:"MOV",args:["AL","56H"]}
+]]});
+setExerciseMethod("MOV : respecter destination et source",{requiredOperandSequences:[[
+ {op:"MOV",args:["AX","25"]},{op:"MOV",args:["BX","AX"]}
+]]});
+setExerciseMethod("Pile : vérifier PUSH et POP",{
+ requiredOperandSequences:[[
+  {op:"PUSH",args:["AX"]},{op:"MOV",args:["AX","0"]},{op:"POP",args:["BX"]}
+ ]]
+});
+setExerciseMethod("Logique : appliquer un masque AND",{requiredOperandSequences:[[{op:"AND",args:["AL","0FH"]}]]});
+setExerciseMethod("Segments : initialiser DS",{requiredOperandSequences:[[{op:"MOV",args:["AX","1000H"]},{op:"MOV",args:["DS","AX"]},{op:"MOV",args:["BX","0010H"]}]]});
+setExerciseMethod("Soustraction et résultat nul",{requiredOperandSequences:[[{op:"SUB",args:["AX","9"]}]]});
+setExerciseMethod("Branchement signé",{requiredTrace:["CMP","JL","MOV"],requiredOperands:[{op:"CMP",args:["AL","BL"]},{op:"MOV",args:["CX","1"]}]});
+setExerciseMethod("Pile : ordre LIFO",{requiredOperandSequences:[[{op:"PUSH",args:["AX"]},{op:"PUSH",args:["BX"]},{op:"POP",args:["CX"]},{op:"POP",args:["DX"]}]]});
+setExerciseMethod("XOR : basculer des bits",{requiredOperandSequences:[[{op:"XOR",args:["AL","0AAH"]}]]});
+setExerciseMethod("Segments : initialiser SS et BP",{requiredOperandSequences:[[{op:"MOV",args:["AX","2000H"]},{op:"MOV",args:["SS","AX"]},{op:"MOV",args:["BP","0010H"]}]]});
+setExerciseMethod("Débogage : suivre les deux chemins",{requiredTrace:["CMP","JLE"],requiredOperands:[{op:"CMP",args:["AX","BX"]}]});
+setExerciseMethod("Raisonnement : comparaison signée",{requiredOperandSequences:[[{op:"CMP",args:["AL","BL"]},{op:"JL",args:["INFERIEUR"]}]],requiredAnyOps:[["JL"]]});
+setExerciseMethod("Programme à compléter : calculer le maximum",{
+ requiredOneOfOperandSequences:[[
+  [{op:"CMP",args:["AX","BX"]},{op:"JGE",args:["AX_MAX"]},{op:"MOV",args:["DX","BX"]},{op:"JMP",args:["FIN"]}],
+  [{op:"CMP",args:["AX","BX"]},{op:"JGE",args:["AX_MAX"]},{op:"MOV",args:["DX","AX"]}]
+ ]]
+});
+setExerciseMethod("Débogage : corriger une boucle",{
+ requiredOperandSequences:[[{op:"ADD",args:["AX","3"]},{op:"LOOP",args:["BOUCLE"]}]],
+ forbiddenOperands:[{op:"INC",args:["CX"]}]
+});
+setExerciseMethod("Débogage : réparer l’ordre d’un échange",{requiredOperandSequences:[[
+ {op:"MOV",args:["DX","AX"]},{op:"MOV",args:["AX","BX"]},{op:"MOV",args:["BX","DX"]}
+]]});
+setExerciseMethod("Problème complet : somme des nombres pairs",{
+ requiredTrace:["TEST","JNZ","ADD","INC","LOOP"],
+ requiredOperands:[{op:"TEST",args:["BX","1"]},{op:"JNZ",args:["IMPAIR"]},{op:"ADD",args:["AX","BX"]},{op:"INC",args:["BX"]},{op:"LOOP",args:["BOUCLE"]}]
+});
+setExerciseMethod("Saut direct : vérifier la cible",{requiredOperandSequences:[[{op:"JMP",args:["SUITE"]}]]});
+setExerciseMethod("DIV : quotient et reste sur 8 bits",{requiredOperandSequences:[[{op:"DIV",args:["BL"]}]]});
+setExerciseMethod("Décalage : SHR et retenue",{requiredOperandSequences:[[{op:"SHR",args:["AL","1"]}]]});
+setExerciseMethod("Interruption logicielle : INT et IRET",{requiredOperandSequences:[[{op:"INT",args:["30H"]},{op:"MOV",args:["AX","1234H"]},{op:"IRET",args:[]}]]});
+setExerciseMethod("Entrée-sortie : lire un port",{requiredOperandSequences:[[{op:"IN",args:["AL","DX"]}]]});
+setExerciseMethod("Encodage : vérifier MOV immédiat",{requiredOperandSequences:[[{op:"MOV",args:["AX","1234H"]},{op:"HLT",args:[]}]]});
+setExerciseMethod("ModR/M : écrire puis relire une donnée",{requiredOperandSequences:[[
+ {op:"MOV",args:["WORD PTR [BX+SI+4]","ABCDH"]},
+ {op:"MOV",args:["AX","WORD PTR [BX+SI+4]"]}
+]]});
+setExerciseMethod("Assembleur et désassembleur : branchement symbolique",{requiredOperandSequences:[[
+ {op:"JMP",args:["FIN"]},{op:"MOV",args:["AX","1234H"]},{op:"HLT",args:[]}
+]]});
+setExerciseMethod("Préfixe de segment : distinguer DS et ES",{requiredOperandSequences:[[
+ {op:"MOV",args:["BYTE PTR [BX]","11H"]},
+ {op:"MOV",args:["BYTE PTR ES:[BX]","22H"]},
+ {op:"MOV",args:["AL","DS:[BX]"]},
+ {op:"MOV",args:["AH","ES:[BX]"]}
+]]});
+setExerciseMethod("Projet de synthèse : somme d'un tableau en mémoire",{
+ requiredTrace:["ADD","ADD","LOOP","ADD","ADD","LOOP","ADD","ADD","LOOP"],
+ requiredOperands:[
+  {op:"ADD",args:["AX","WORD PTR [SI]"]},
+  {op:"ADD",args:["SI","2"]},
+  {op:"LOOP",args:["SOMME"]},
+  {op:"MOV",args:["WORD PTR [0200H]","AX"]}
+ ]
+});
+setExerciseMethod("Arithmétique : MUL puis DIV sur 8 bits",{requiredOperandSequences:[[
+ {op:"MUL",args:["BL"]},{op:"MOV",args:["BL","5"]},{op:"DIV",args:["BL"]}
+]]});
+setExerciseMethod("FLAGS : préserver la retenue avec PUSHF/POPF",{requiredOperandSequences:[[
+ {op:"STC",args:[]},{op:"PUSHF",args:[]},{op:"CLC",args:[]},{op:"POPF",args:[]}
+]]});
+setExerciseMethod("Chaînes : copier deux octets avec REP MOVSB",{requiredTrace:["CLD","REP_MOVSB"],requiredOperands:[{op:"MOV",args:["CX","2"]}]});
+setExerciseMethod("Chaînes : rechercher 42h avec REPNE SCASB",{requiredTrace:["CLD","REPNE_SCASB"],requiredOperands:[{op:"MOV",args:["AL","42H"]},{op:"MOV",args:["CX","3"]}]});
+setExerciseMethod("Intégration : copier, vérifier et signaler par interruption",{
+ requiredOperandSequences:[[
+  {op:"PUSH",args:["BX"]},
+  {op:"CMP",args:["BYTE PTR ES:[0201H]","22H"]},
+  {op:"MOV",args:["BX","1"]},
+  {op:"MOV",args:["DX","BX"]},
+  {op:"POP",args:["BX"]},
+  {op:"INT",args:["30H"]},
+  {op:"MOV",args:["AX","DX"]},
+  {op:"IRET",args:[]}
+ ]],
+ requiredOperands:[
+  {op:"CMP",args:["BYTE PTR ES:[0201H]","22H"]},
+  {op:"MOV",args:["DX","BX"]},
+  {op:"POP",args:["BX"]},
+  {op:"INT",args:["30H"]},
+  {op:"MOV",args:["AX","DX"]}
+ ]
+});
+setExerciseMethod("Intégration : parcours inverse et contrôle de mot",{
+ requiredOperandSequences:[[
+  {op:"PUSH",args:["BX"]},
+  {op:"CMP",args:["WORD PTR ES:[0200H]","5678H"]},
+  {op:"MOV",args:["BX","1"]},
+  {op:"MOV",args:["DX","BX"]},
+  {op:"POP",args:["BX"]},
+  {op:"INT",args:["31H"]},
+  {op:"MOV",args:["AX","DX"]},
+  {op:"IRET",args:[]}
+ ]],
+ requiredOperands:[
+  {op:"CMP",args:["WORD PTR ES:[0200H]","5678H"]},
+  {op:"MOV",args:["DX","BX"]},
+  {op:"POP",args:["BX"]},
+  {op:"INT",args:["31H"]},
+  {op:"MOV",args:["AX","DX"]}
+ ]
+});
 function exerciseMethodSatisfied(index,state){
  var metadata=exercises[index]&&exercises[index][5]||{},trace=state&&state.instructionTrace||[];
+ function matches(actual,expected){
+  return !!actual&&actual.op===expected.op&&(!expected.args||
+   (actual.args.length===expected.args.length&&actual.args.every(function(arg,i){return arg===expected.args[i];})));
+ }
+ function sequenceMatches(sequence){
+  var position=0;
+  for(var t=0;t<trace.length&&position<sequence.length;t++){
+   if(matches(trace[t],sequence[position]))position++;
+  }
+  return position===sequence.length;
+ }
  var sequences=(metadata.requiredTrace?[metadata.requiredTrace]:[]).concat(metadata.requiredTraces||[]);
  for(var s=0;s<sequences.length;s++){
   var required=sequences[s],cursor=0;
   for(var i=0;i<trace.length&&cursor<required.length;i++){if(trace[i].op===required[cursor])cursor++;}
   if(cursor!==required.length)return false;
  }
- var expectedOperands=metadata.requiredOperands||[],operandCursor=0;
- for(var t=0;t<trace.length&&operandCursor<expectedOperands.length;t++){
-  var expected=expectedOperands[operandCursor],actual=trace[t];
-  if(actual.op===expected.op&&actual.args.length===expected.args.length&&actual.args.every(function(arg,i){return arg===expected.args[i];}))operandCursor++;
+ if(!(metadata.requiredOperands||[]).every(function(expected){
+  return trace.some(function(actual){return matches(actual,expected);});
+ }))return false;
+ if((metadata.forbiddenOperands||[]).some(function(expected){
+  return trace.some(function(actual){return matches(actual,expected);});
+ }))return false;
+ if((metadata.forbiddenOps||[]).some(function(op){
+  return trace.some(function(actual){return actual.op===op;});
+ }))return false;
+ var operandSequences=metadata.requiredOperandSequences||[];
+ for(var q=0;q<operandSequences.length;q++){
+  if(!sequenceMatches(operandSequences[q]))return false;
  }
- if(operandCursor!==expectedOperands.length)return false;
+ var alternativeGroups=metadata.requiredOneOfOperandSequences||[];
+ for(var a=0;a<alternativeGroups.length;a++){
+  if(!alternativeGroups[a].some(function(sequence){return sequenceMatches(sequence);}))return false;
+ }
+ if(!(metadata.requiredAnyOps||[]).every(function(group){
+  return group.some(function(op){return trace.some(function(actual){return actual.op===op;});});
+ }))return false;
  var requiredCounts=metadata.requiredOperandCounts||[];
  return requiredCounts.every(function(requirement){
-  var matches=trace.filter(function(actual){
-   return actual.op===requirement.op&&actual.args.length===requirement.args.length&&actual.args.every(function(arg,i){return arg===requirement.args[i];});
-  }).length;
-  return matches===requirement.count;
+  var count=trace.filter(function(actual){return matches(actual,requirement);}).length;
+  return count===requirement.count;
  });
 }
 function exerciseAdditionalOracle(index,state,source){

@@ -49,7 +49,21 @@ for (const [index,title] of requiredMethodCases) {
     "EX"+String(index+1).padStart(2,"0")+" must reject a result-only solution that omits its required method.");
   const sequences=(metadata.requiredTrace?[metadata.requiredTrace]:[]).concat(metadata.requiredTraces||[]);
   const trace=sequences.flat().map(op=>({op,args:[]}));
+  for(const sequence of metadata.requiredOperandSequences||[]) {
+    for(const expected of sequence) trace.push({op:expected.op,args:expected.args||[]});
+  }
+  for(const alternatives of metadata.requiredOneOfOperandSequences||[]) {
+    const accepted=alternatives[0]||[];
+    for(const expected of accepted) trace.push({op:expected.op,args:expected.args||[]});
+  }
+  for(const group of metadata.requiredAnyOps||[]) {
+    if(group.length) trace.push({op:group[0],args:[]});
+  }
   for(const expected of metadata.requiredOperands||[]) trace.push({op:expected.op,args:expected.args});
+  for(const requirement of metadata.requiredOperandCounts||[]) {
+    const current=trace.filter(item=>item.op===requirement.op&&item.args.length===requirement.args.length&&item.args.every((arg,i)=>arg===requirement.args[i])).length;
+    for(let n=current;n<requirement.count;n++) trace.push({op:requirement.op,args:requirement.args});
+  }
   assert.equal(learning.exerciseMethodSatisfied(index,{instructionTrace:trace}),true,
     "EX"+String(index+1).padStart(2,"0")+" must accept a trace satisfying its declared method and operands.");
 }

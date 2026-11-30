@@ -55,7 +55,7 @@ for(let index=0;index<48;index++){
       const mutated={...source,instructionTrace:(source.instructionTrace||[]).filter(step=>step.op!==removed)};
       assert.equal(api.exerciseMethodSatisfied(index,mutated),false,id+" must reject removal of required opcode "+removed);
     }
-    // Required operand tuples are an ordered subsequence, not an unordered bag.
+    // requiredOperands is an unordered set of exact operand tuples; ordering is enforced only by explicit sequences.
     const requiredOperands=metadata.requiredOperands||[];
     for(const requirement of metadata.requiredOperandCounts||[]){
       const matches=(source.instructionTrace||[]).filter(step=>step.op===requirement.op&&step.args.length===requirement.args.length&&step.args.every((arg,i)=>arg===requirement.args[i]));
@@ -66,19 +66,20 @@ for(let index=0;index<48;index++){
       const removedOne={...source,instructionTrace:(source.instructionTrace||[]).filter((step,traceIndex)=>traceIndex!==firstMatchIndex)};
       assert.equal(api.exerciseMethodSatisfied(index,removedOne),false,id+" must reject a missing counted instruction "+requirement.op);
     }
-    if(requiredOperands.length>1){
+    for(const sequence of metadata.requiredOperandSequences||[]){
+      if(sequence.length<2)continue;
       const matched=[];
       let cursor=0;
       for(const step of source.instructionTrace||[]){
-        const expected=requiredOperands[cursor];
+        const expected=sequence[cursor];
         if(expected&&step.op===expected.op&&step.args.length===expected.args.length&&step.args.every((arg,i)=>arg===expected.args[i])){
           matched.push(step);cursor++;
-          if(cursor===requiredOperands.length)break;
+          if(cursor===sequence.length)break;
         }
       }
-      assert.equal(cursor,requiredOperands.length,id+" reference trace must contain ordered operand contract");
-      const reversed={...source,instructionTrace:matched.reverse()};
-      assert.equal(api.exerciseMethodSatisfied(index,reversed),false,id+" must reject reversed required operand order");
+      assert.equal(cursor,sequence.length,id+" reference trace must contain its explicit ordered operand sequence");
+      const reversed={...source,instructionTrace:matched.slice().reverse()};
+      assert.equal(api.exerciseMethodSatisfied(index,reversed),false,id+" must reject reversal of its explicit operand sequence");
     }
     if(requiredOperands.length){
       const first=requiredOperands[0];
