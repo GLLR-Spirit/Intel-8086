@@ -256,5 +256,7 @@ jobs:
         run: node tests/learning-quality.cjs
       - name: Corrections — source/binaire et mutations négatives
         run: node tests/course-example-differential.cjs
+      - name: Validate ordered exercise method contracts and reference solutions
+        run: node tests/exercise-method-contracts.cjs
       - name: Certification individuelle des 48 exercices
         run: node tests/exercise-certification-48.cjs
