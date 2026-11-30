@@ -1042,7 +1042,7 @@ setExerciseMethod("Pile : ordre LIFO",{requiredOperandSequences:[[{op:"PUSH",arg
 setExerciseMethod("XOR : basculer des bits",{requiredOperandSequences:[[{op:"XOR",args:["AL","0AAH"]}]]});
 setExerciseMethod("Segments : initialiser SS et BP",{requiredOperandSequences:[[{op:"MOV",args:["AX","2000H"]},{op:"MOV",args:["SS","AX"]},{op:"MOV",args:["BP","0010H"]}]]});
 setExerciseMethod("Débogage : suivre les deux chemins",{requiredTrace:["CMP","JLE"],requiredOperands:[{op:"CMP",args:["AX","BX"]}]});
-setExerciseMethod("Raisonnement : comparaison signée",{requiredOperandSequences:[[{op:"CMP",args:["AL","BL"]}]],requiredAnyOps:[["JG","JLE","JNG","JNLE"]]});
+setExerciseMethod("Raisonnement : comparaison signée",{requiredOperandSequences:[[{op:"CMP",args:["AL","BL"]},{op:"JL",args:["INFERIEUR"]}]],requiredAnyOps:[["JL"]]});
 setExerciseMethod("Programme à compléter : calculer le maximum",{
  requiredOneOfOperandSequences:[[
   [{op:"CMP",args:["AX","BX"]},{op:"JGE",args:["AX_MAX"]},{op:"MOV",args:["DX","BX"]},{op:"JMP",args:["FIN"]}],
