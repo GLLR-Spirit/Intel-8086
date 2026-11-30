@@ -237,3 +237,25 @@ Cette correction améliore la vérification des méthodes pour les exercices map
 La branche d'origine a été réconciliée avec les évolutions intervenues depuis son point de divergence. La trace d'exécution structurée et les contrats de méthode plus récents de `main` sont conservés ; l'ancien mécanisme `executedInstructions` est écarté. Les fiches éditoriales sont réintégrées dans l'interface : prérequis, piège fréquent et justification du niveau pour chacun des 48 exercices.
 
 Les contrôles navigateur couvrent les 1 554 combinaisons des filtres, neuf variantes de chemins et les oracles binaires d'EX35/EX37. EX39 reste une autoévaluation guidée nécessitant une revue humaine de la réponse rédigée. Ces contrôles ne constituent pas une certification pédagogique complète des 48 exercices.
+
+
+## Renforcement du certificat intégral — 30 novembre 2026
+
+La revue du nouveau workflow a identifié une faiblesse dans le contrôle de méthode : les mnémoniques étaient vérifiés dans une sous-séquence de trace, mais les tuples d'opérandes requis pouvaient auparavant être présents dans un ordre différent. Le vérificateur a été renforcé pour exiger les opérandes dans l'ordre déclaré.
+
+Les tests du certificat individuel couvrent désormais, pour chacun des 48 exercices :
+
+- présence de l'énoncé, du programme de départ, du validateur et d'une correction guidée ;
+- au moins un contrat d'instructions réellement exécutées ;
+- exécution de la correction par l'interpréteur source et par le moteur binaire ;
+- réussite du validateur fonctionnel et des oracles complémentaires ;
+- concordance des états architecturaux source/binaire (registres, FLAGS, mémoire, pile, E/S et nombre d'instructions) ;
+- présence d'un unique HLT explicite et vérification de l'IP après son exécution ;
+- tests négatifs retirant les instructions exigées ou altérant les opérandes ;
+- contrôle de l'ordre des opérandes requis ;
+- comptages exacts d'instructions pour les exercices à répétition (ADD/INC/LOOP, TEST/JNZ et parcours de tableau), avec mutation négative supprimant une occurrence ;
+- scénarios de branchement alternatifs, encodage EX35, désassemblage EX37 et invariants de pile/mémoire EX47–EX48.
+
+L'audit navigateur a également été étendu aux 48 contrats de méthode, avec vérification de la trace vide et des mutations d'opcodes/opérandes. La certification du texte argumenté d'EX39 demeure une autoévaluation avec grille : le workflow ne note pas automatiquement la sémantique d'une réponse libre.
+
+**Statut :** les nouveaux contrôles sont en cours de validation CI sur la branche de la PR #13. Aucun résultat vert ne sera attribué à ce renforcement avant la réussite des workflows déclenchés sur le dernier commit. La certification reste limitée aux scénarios, corrections et oracles explicitement testés ; elle ne constitue pas une preuve formelle de toutes les réponses possibles d'un apprenant ni une validation d'équivalence matérielle complète avec un 8086 physique.

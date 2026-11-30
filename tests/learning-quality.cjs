@@ -34,6 +34,26 @@ assert.ok(learning.exerciseAdditionalOracle(32,ex33State,ex33Source),"EX33 retur
 assert.equal(learning.exerciseAdditionalOracle(32,{...ex33State,reg:{...ex33State.reg,IP:0}},ex33Source),false,"EX33 must reject an incorrect post-return IP.");
 assert.ok(learning.exerciseAdditionalOracle(36,learning.executeAll(learning.exercises[36][4].solution),learning.exercises[36][4].solution),"EX37 disassembly oracle must accept its correction.");
 assert.equal(learning.exerciseAdditionalOracle(36,learning.executeAll("MOV AX,1234h\nHLT"),"MOV AX,1234h\nHLT"),false,"EX37 must reject a program that omits the required jump and NOP boundaries.");
+const requiredMethodCases = [
+  [0,"Additionner deux nombres"],[1,"Échanger deux valeurs"],[3,"Comparer deux valeurs"],
+  [6,"Numération : addition en hexadécimal"],[10,"Logique : appliquer un masque AND"],
+  [12,"Soustraction et résultat nul"],[16,"XOR : basculer des bits"],
+  [17,"Segments : initialiser SS et BP"]
+];
+for (const [index,title] of requiredMethodCases) {
+  const exercise=learning.exercises[index],metadata=exercise&&exercise[5]||{};
+  assert.equal(exercise&&exercise[0],title,"Method contract must be attached to the intended exercise EX"+String(index+1).padStart(2,"0"));
+  assert.ok(metadata.requiredTrace||metadata.requiredTraces||metadata.requiredOperands,
+    "EX"+String(index+1).padStart(2,"0")+" must declare an executable method contract.");
+  assert.equal(learning.exerciseMethodSatisfied(index,{instructionTrace:[]}),false,
+    "EX"+String(index+1).padStart(2,"0")+" must reject a result-only solution that omits its required method.");
+  const sequences=(metadata.requiredTrace?[metadata.requiredTrace]:[]).concat(metadata.requiredTraces||[]);
+  const trace=sequences.flat().map(op=>({op,args:[]}));
+  for(const expected of metadata.requiredOperands||[]) trace.push({op:expected.op,args:expected.args});
+  assert.equal(learning.exerciseMethodSatisfied(index,{instructionTrace:trace}),true,
+    "EX"+String(index+1).padStart(2,"0")+" must accept a trace satisfying its declared method and operands.");
+}
+
 const chapterVisuals = Array.from({length:36},(_,index)=>learning.courseVisual(index));
 assert.equal(chapterVisuals.length,36,"Visual audit must inspect all 36 chapters");
 assert.ok(chapterVisuals.every(markup=>typeof markup==="string"&&markup.includes("course-visual")),
