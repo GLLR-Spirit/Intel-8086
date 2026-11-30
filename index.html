@@ -1010,24 +1010,47 @@ setExerciseMethod("Projet de synthèse : somme d'un tableau en mémoire",{requir
 
 function exerciseMethodSatisfied(index,state){
  var metadata=exercises[index]&&exercises[index][5]||{},trace=state&&state.instructionTrace||[];
+ function matches(actual,expected){
+  return !!actual&&actual.op===expected.op&&(!expected.args||
+   (actual.args.length===expected.args.length&&actual.args.every(function(arg,i){return arg===expected.args[i];})));
+ }
+ function sequenceMatches(sequence){
+  var position=0;
+  for(var t=0;t<trace.length&&position<sequence.length;t++){
+   if(matches(trace[t],sequence[position]))position++;
+  }
+  return position===sequence.length;
+ }
  var sequences=(metadata.requiredTrace?[metadata.requiredTrace]:[]).concat(metadata.requiredTraces||[]);
  for(var s=0;s<sequences.length;s++){
   var required=sequences[s],cursor=0;
   for(var i=0;i<trace.length&&cursor<required.length;i++){if(trace[i].op===required[cursor])cursor++;}
   if(cursor!==required.length)return false;
  }
- var expectedOperands=metadata.requiredOperands||[],operandCursor=0;
- for(var t=0;t<trace.length&&operandCursor<expectedOperands.length;t++){
-  var expected=expectedOperands[operandCursor],actual=trace[t];
-  if(actual.op===expected.op&&actual.args.length===expected.args.length&&actual.args.every(function(arg,i){return arg===expected.args[i];}))operandCursor++;
+ if(!(metadata.requiredOperands||[]).every(function(expected){
+  return trace.some(function(actual){return matches(actual,expected);});
+ }))return false;
+ if((metadata.forbiddenOperands||[]).some(function(expected){
+  return trace.some(function(actual){return matches(actual,expected);});
+ }))return false;
+ if((metadata.forbiddenOps||[]).some(function(op){
+  return trace.some(function(actual){return actual.op===op;});
+ }))return false;
+ var operandSequences=metadata.requiredOperandSequences||[];
+ for(var q=0;q<operandSequences.length;q++){
+  if(!sequenceMatches(operandSequences[q]))return false;
  }
- if(operandCursor!==expectedOperands.length)return false;
+ var alternativeGroups=metadata.requiredOneOfOperandSequences||[];
+ for(var a=0;a<alternativeGroups.length;a++){
+  if(!alternativeGroups[a].some(function(sequence){return sequenceMatches(sequence);}))return false;
+ }
+ if(!(metadata.requiredAnyOps||[]).every(function(group){
+  return group.some(function(op){return trace.some(function(actual){return actual.op===op;});});
+ }))return false;
  var requiredCounts=metadata.requiredOperandCounts||[];
  return requiredCounts.every(function(requirement){
-  var matches=trace.filter(function(actual){
-   return actual.op===requirement.op&&actual.args.length===requirement.args.length&&actual.args.every(function(arg,i){return arg===requirement.args[i];});
-  }).length;
-  return matches===requirement.count;
+  var count=trace.filter(function(actual){return matches(actual,requirement);}).length;
+  return count===requirement.count;
  });
 }
 function exerciseAdditionalOracle(index,state,source){
