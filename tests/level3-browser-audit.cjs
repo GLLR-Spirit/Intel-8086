@@ -1106,6 +1106,7 @@ const path = require("node:path");
         viewport:window.innerWidth,
         document:document.documentElement.scrollWidth,
         body:document.body.scrollWidth,
+        scrollContainers:Array.from(document.querySelectorAll("html,body,body *")).map(el=>{const r=el.getBoundingClientRect(),c=getComputedStyle(el);return {tag:el.tagName,id:el.id,cls:typeof el.className==="string"?el.className:"",text:(el.innerText||"").slice(0,100),left:Math.round(r.left),right:Math.round(r.right),clientWidth:el.clientWidth,scrollWidth:el.scrollWidth,overflowX:c.overflowX};}).filter(x=>x.scrollWidth>x.clientWidth+1).sort((a,b)=>(b.scrollWidth-b.clientWidth)-(a.scrollWidth-a.clientWidth)).slice(0,20),
         offenders:Array.from(document.querySelectorAll("body *")).map(el=>{const r=el.getBoundingClientRect(),c=getComputedStyle(el);return {tag:el.tagName,id:el.id,cls:typeof el.className==="string"?el.className:"",text:(el.innerText||"").slice(0,140),ancestors:(()=>{const out=[];let n=el;for(let k=0;n&&k<5;k++,n=n.parentElement)out.push(n.tagName.toLowerCase()+"#"+n.id+"."+String(n.className||"").trim().replace(/\\s+/g,"."));return out;})(),left:Math.round(r.left),right:Math.round(r.right),width:Math.round(r.width),scrollWidth:el.scrollWidth,overflowX:c.overflowX};}).filter(x=>x.right>window.innerWidth+1&&x.width>0).sort((a,b)=>b.right-a.right).slice(0,12)
       }));
       assert.ok(metrics.document<=metrics.viewport+1&&metrics.body<=metrics.viewport+1,
