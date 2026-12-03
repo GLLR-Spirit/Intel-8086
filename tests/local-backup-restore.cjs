@@ -79,7 +79,7 @@ const valid = makeData();
     seed[key] = ["i86-title", "i86-idea", "i86-code"].includes(key) ? value : JSON.stringify(value);
   });
   const sandbox = load(makeStore(seed));
-  assert.deepEqual(JSON.parse(JSON.stringify(sandbox.readCurrentBackupData())), valid);
+  assert.deepEqual(JSON.parse(JSON.stringify(sandbox.readCurrentBackupData())), { ...valid, "i86-projects-v1": [] });
 }
 {
   const old = makeData(), next = makeData();
