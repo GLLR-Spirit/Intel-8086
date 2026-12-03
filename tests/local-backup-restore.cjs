@@ -154,4 +154,21 @@ const valid = makeData();
   const doc = { application: "Intel 8086 Lab", backupVersion: 1, createdAt: new Date().toISOString(), data: valid };
   assert.throws(() => sandbox.restoreBackupDocument(inRealm(sandbox, doc)), /Impossible de lire les données actuelles/);
 }
-console.log("12 groupes de tests sauvegarde/restauration exécutés avec succès.");
+{
+  const sandbox=load(makeStore());
+  const project={id:"p-1",title:"Projet test",description:"Description",code:"MOV AX, 1\\nHLT",createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};
+  const current={...makeData(),"i86-projects-v1":[project]};
+  assert.equal(sandbox.validateBackupData(inRealm(sandbox,current)),null,"Current eight-category backups must validate.");
+  assert.match(sandbox.validateBackupData(inRealm(sandbox,{...current,"i86-projects-v1":[{...project,title:""}]})),/liste des projets/,"Invalid project records must be rejected.");
+  assert.match(sandbox.validateBackupData(inRealm(sandbox,{...current,"i86-projects-v1":[project,{...project}]})),/liste des projets/,"Duplicate project IDs must be rejected.");
+  assert.deepEqual(JSON.parse(JSON.stringify(sandbox.validateBackupProjectCollection([]))),true);
+}
+{
+  const store=makeStore(),sandbox=load(store);
+  const data=sandbox.readCurrentBackupData();
+  assert.deepEqual(JSON.parse(JSON.stringify(data["i86-projects-v1"])),[],"Legacy local profiles must default to an empty project collection.");
+  const legacy={application:"Intel 8086 Lab",backupVersion:1,createdAt:new Date().toISOString(),data:makeData()};
+  sandbox.restoreBackupDocument(inRealm(sandbox,legacy));
+  assert.equal(store.getItem("i86-projects-v1"),"[]","Restoring a legacy seven-category backup must initialize projects without failure.");
+}
+console.log("14 groupes de tests sauvegarde/restauration exécutés avec succès.");
