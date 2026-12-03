@@ -1004,6 +1004,7 @@ const path = require("node:path");
   await page.waitForFunction(()=>document.querySelector("#ideaStatus").textContent.includes("Fichier invalide ou format de projet non pris en charge"));
   assert.equal(await page.locator("#savedProjectCount").textContent(),"1 projet","Import must reject unknown project design categories without changing the portfolio.");
   assert.equal(await page.locator("#projectActive").textContent(),"1","Planified projects must be counted in the portfolio overview.");
+  assert.equal(await page.locator("#projectActive").locator("..").locator("small").textContent(),"Actifs / planifiés","The active metric label must include planned projects.");
 
   const projectCard=page.locator(".saved-project-card").filter({has:page.getByRole("heading",{name:"Projet Playwright"})});
   assert.equal(await projectCard.count(),1,"A saved project must appear in the project list.");
@@ -1050,7 +1051,20 @@ const path = require("node:path");
   page.once("dialog",dialog=>dialog.accept());
   await deleteTarget.locator('[data-project-action="delete"]').click();
   assert.equal(await page.locator("#savedProjectCount").textContent(),"2 projets","Delete must remove only the selected project.");
-  console.log("Project workspace create/duplicate/search/delete, JSON export/import and safe editor hand-off PASS.");
+
+  // Regression: duplicating the maximum-length title must preserve the 120-character schema limit.
+  await page.locator("#newProject").click();
+  const maximumTitle="X".repeat(120);
+  await page.locator("#projectTitle").fill(maximumTitle);
+  await page.locator("#saveIdea").click();
+  const longTitleCard=page.locator(".saved-project-card").filter({has:page.getByRole("heading",{name:maximumTitle})});
+  assert.equal(await longTitleCard.count(),1,"A project with the maximum allowed title must save.");
+  await longTitleCard.locator('[data-project-action="duplicate"]').click();
+  const longTitleCopy=maximumTitle.slice(0,120-" (copie)".length)+" (copie)";
+  assert.equal(longTitleCopy.length,120,"The duplicate title must remain within the schema limit.");
+  assert.equal(await page.locator(".saved-project-card").filter({has:page.getByRole("heading",{name:longTitleCopy})}).count(),1,
+    "Duplicating a 120-character title must create a valid copy without exceeding the title limit.");
+  console.log("Project workspace create/duplicate/search/delete, JSON export/import, safe editor hand-off and long-title duplication PASS.");
 
   // Accessibility: visible names, keyboard order and responsive width across all primary views.
   const unnamedControlsFor = async rootSelector => page.locator(rootSelector).evaluate(root=>{
