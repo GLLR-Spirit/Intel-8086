@@ -200,11 +200,12 @@ var BACKUP_KEYS=["i86-lessons-v2","i86-exercises","i86-chapter-scores-v2","i86-l
 var pendingBackup=null;
 function isBackupObject(value){return !!value&&typeof value==="object"&&!Array.isArray(value)&&Object.getPrototypeOf(value)===Object.prototype;}
 function validateBackupScoreMap(value,maxScore){if(!isBackupObject(value))return false;var keys=Object.keys(value);if(keys.length>500)return false;return keys.every(function(key){return key.length<=80&&Number.isInteger(value[key])&&value[key]>=0&&value[key]<=maxScore;});}
+function validateBackupProjectCollection(list){if(!Array.isArray(list)||list.length>100)return false;var ids=new Set();return list.every(function(p){if(!isBackupObject(p)||typeof p.id!=="string"||!p.id||p.id.length>100||typeof p.title!=="string"||!p.title.trim()||p.title.length>120||typeof p.description!=="string"||p.description.length>10000||typeof p.code!=="string"||p.code.length>500000||typeof p.createdAt!=="string"||!Number.isFinite(Date.parse(p.createdAt))||typeof p.updatedAt!=="string"||!Number.isFinite(Date.parse(p.updatedAt))||ids.has(p.id))return false;ids.add(p.id);return true;});}
 function validateBackupData(data){
  if(!isBackupObject(data))return "Les données de sauvegarde doivent être un objet JSON.";
  var legacyKeys=BACKUP_KEYS.slice(0,7),hasProjects=Object.prototype.hasOwnProperty.call(data,"i86-projects-v1");
  if((Object.keys(data).length!==7&&!hasProjects)||(Object.keys(data).length!==8&&hasProjects)||!legacyKeys.every(function(key){return Object.prototype.hasOwnProperty.call(data,key);}))return "La sauvegarde ne contient pas exactement les sept catégories historiques ou les huit catégories actuelles."; 
- if(hasProjects&&!validateProjectCollection(data["i86-projects-v1"]))return "La liste des projets enregistrés est invalide.";
+ if(hasProjects&&!validateBackupProjectCollection(data["i86-projects-v1"]))return "La liste des projets enregistrés est invalide.";
  if(!Array.isArray(data["i86-lessons-v2"])||data["i86-lessons-v2"].length>10000||!data["i86-lessons-v2"].every(function(x){return typeof x==="string"&&x.length>0&&x.length<=200;}))return "La liste des leçons terminées est invalide.";
  if(!Array.isArray(data["i86-exercises"])||data["i86-exercises"].length>10000||!data["i86-exercises"].every(function(x){return typeof x==="string"&&x.length>0&&x.length<=200;}))return "La liste des exercices réussis est invalide.";
  if(!validateBackupScoreMap(data["i86-chapter-scores-v2"],10))return "Les scores des chapitres sont invalides.";
