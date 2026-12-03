@@ -157,9 +157,10 @@ const valid = makeData();
 {
   const sandbox=load(makeStore());
   const project={id:"p-1",title:"Projet test",description:"Description",code:"MOV AX, 1\\nHLT",createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};
-  const current={...makeData(),"i86-projects-v1":[project]};
-  assert.equal(sandbox.validateBackupData(inRealm(sandbox,current)),null,"Current eight-category backups must validate.");
+  const current={...makeData(),"i86-projects-v1":[{...project,design:{type:"Invention / innovation",stage:"Prototypage",status:"En cours",problem:"Besoin à résoudre",audience:"Utilisateurs",solution:"Prototype",value:"Différenciation",requirements:"Fonctions clés",resources:"Compétences et matériel",milestones:"Étude\\nPrototype\\nTest",risks:"Coûts et délais",validation:"Tests utilisateurs",notes:"Décisions"}}]};
+  assert.equal(sandbox.validateBackupData(inRealm(sandbox,current)),null,"Current eight-category backups with structured design briefs must validate.");
   assert.match(sandbox.validateBackupData(inRealm(sandbox,{...current,"i86-projects-v1":[{...project,title:""}]})),/liste des projets/,"Invalid project records must be rejected.");
+  assert.match(sandbox.validateBackupData(inRealm(sandbox,{...current,"i86-projects-v1":[{...current["i86-projects-v1"][0],design:{...current["i86-projects-v1"][0].design,problem:42}}]})),/liste des projets/,"Invalid design field types must be rejected.");
   assert.match(sandbox.validateBackupData(inRealm(sandbox,{...current,"i86-projects-v1":[project,{...project}]})),/liste des projets/,"Duplicate project IDs must be rejected.");
   assert.deepEqual(JSON.parse(JSON.stringify(sandbox.validateBackupProjectCollection([]))),true);
 }
