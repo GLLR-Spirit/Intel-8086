@@ -61,4 +61,38 @@ instructionSearch.value = "SBB";
 instructionSearch.oninput();
 assert.ok(element("instructionGrid").innerHTML.includes("SBB") && !element("instructionGrid").innerHTML.includes("Simulateur : Non pris en charge"), "SBB must not be advertised as unsupported");
 
+const numberInput = element("number");
+const baseInput = element("base");
+numberInput.value = "0xFFFF";
+baseInput.value = "16";
+numberInput.oninput();
+assert.equal(element("dec").textContent, "65535", "Hexadecimal prefix must be accepted");
+assert.equal(element("bin").textContent, "1111111111111111", "Converter must display all 16 bits");
+assert.equal(element("hex").textContent, "FFFF", "Converter must display four hexadecimal digits");
+numberInput.value = "10000";
+numberInput.oninput();
+assert.equal(element("dec").textContent, "—", "Values above the 16-bit unsigned range must be rejected");
+numberInput.value = "42";
+baseInput.value = "10";
+numberInput.oninput();
 
+assert.equal(typeof element("addressSegment").oninput, "function", "Physical-address calculator must be wired");
+element("addressSegment").value = "1234";
+element("addressOffset").value = "0010";
+element("addressOffset").oninput();
+assert.equal(element("physicalAddress").textContent, "12350h", "1234:0010 must resolve to 12350h");
+element("addressSegment").value = "FFFF";
+element("addressOffset").value = "FFFF";
+element("addressOffset").oninput();
+assert.equal(element("physicalAddress").textContent, "0FFEFh", "Physical address must wrap to 20 bits");
+
+assert.equal(typeof element("asciiSearch").oninput, "function", "ASCII search must be wired");
+assert.equal((element("asciiRows").innerHTML.match(/<tr>/g) || []).length, 128, "ASCII table must initially expose all 128 standard ASCII codes");
+element("asciiSearch").value = "41h";
+element("asciiSearch").oninput();
+assert.equal((element("asciiRows").innerHTML.match(/<tr>/g) || []).length, 1, "ASCII search must find a hexadecimal code");
+assert.ok(element("asciiRows").innerHTML.includes(">A</td>"), "ASCII code 41h must resolve to A");
+element("asciiSearch").value = "LF";
+element("asciiSearch").oninput();
+assert.equal((element("asciiRows").innerHTML.match(/<tr>/g) || []).length, 1, "ASCII control names must be searchable");
+assert.ok(element("asciiRows").innerHTML.includes("Saut de ligne"), "LF must be described as line feed");
