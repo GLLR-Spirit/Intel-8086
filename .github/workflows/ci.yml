@@ -29,6 +29,8 @@ jobs:
         run: node tests/smoke.cjs
       - name: Validate tools and references interface
         run: node tests/tools-references.cjs
+      - name: Validate tools in a real browser
+        run: node tests/tools-browser-audit.cjs
       - name: Run local backup and restore tests
         run: node tests/local-backup-restore.cjs
       - name: Validate site structure and accessibility baseline
