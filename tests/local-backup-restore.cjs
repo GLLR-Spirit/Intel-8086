@@ -161,6 +161,9 @@ const valid = makeData();
   assert.equal(sandbox.validateBackupData(inRealm(sandbox,current)),null,"Current eight-category backups with structured design briefs must validate.");
   assert.match(sandbox.validateBackupData(inRealm(sandbox,{...current,"i86-projects-v1":[{...project,title:""}]})),/liste des projets/,"Invalid project records must be rejected.");
   assert.match(sandbox.validateBackupData(inRealm(sandbox,{...current,"i86-projects-v1":[{...current["i86-projects-v1"][0],design:{...current["i86-projects-v1"][0].design,problem:42}}]})),/liste des projets/,"Invalid design field types must be rejected.");
+  assert.match(sandbox.validateBackupData(inRealm(sandbox,{...current,"i86-projects-v1":[{...current["i86-projects-v1"][0],design:{...current["i86-projects-v1"][0].design,type:"Catégorie inconnue"}}]})),/liste des projets/,"Unknown project types must be rejected.");
+  assert.match(sandbox.validateBackupData(inRealm(sandbox,{...current,"i86-projects-v1":[{...current["i86-projects-v1"][0],design:{...current["i86-projects-v1"][0].design,stage:"Étape inconnue"}}]})),/liste des projets/,"Unknown project stages must be rejected.");
+  assert.match(sandbox.validateBackupData(inRealm(sandbox,{...current,"i86-projects-v1":[{...current["i86-projects-v1"][0],design:{...current["i86-projects-v1"][0].design,status:"État inconnu"}}]})),/liste des projets/,"Unknown project statuses must be rejected.");
   assert.match(sandbox.validateBackupData(inRealm(sandbox,{...current,"i86-projects-v1":[project,{...project}]})),/liste des projets/,"Duplicate project IDs must be rejected.");
   assert.deepEqual(JSON.parse(JSON.stringify(sandbox.validateBackupProjectCollection([]))),true);
 }
