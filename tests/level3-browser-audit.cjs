@@ -915,7 +915,7 @@ const path = require("node:path");
   const exportedBackup = JSON.parse(fs.readFileSync(backupPath,"utf8"));
   assert.equal(exportedBackup.application,"Intel 8086 Lab");
   assert.equal(exportedBackup.backupVersion,1);
-  assert.deepEqual(exportedBackup.data,backupData,"Downloaded JSON must contain all seven local data categories.");
+  assert.deepEqual(exportedBackup.data,backupData,"Downloaded JSON must contain all eight local data categories.");
   await page.evaluate(() => localStorage.setItem("i86-title","Valeur modifiée après export"));
   await page.locator("#backupFile").setInputFiles(backupPath);
   await page.waitForFunction(() => document.querySelector("#restoreBackup").disabled === false);
@@ -928,10 +928,11 @@ const path = require("node:path");
     "i86-lesson-scores-v2":JSON.parse(localStorage.getItem("i86-lesson-scores-v2")),
     "i86-title":localStorage.getItem("i86-title"),
     "i86-idea":localStorage.getItem("i86-idea"),
-    "i86-code":localStorage.getItem("i86-code")
+    "i86-code":localStorage.getItem("i86-code"),
+    "i86-projects-v1":JSON.parse(localStorage.getItem("i86-projects-v1"))
   }));
-  assert.deepEqual(restoredBackup,backupData,"Import must restore all seven categories in the real browser.");
-  console.log("Real-browser JSON export, download, validation, confirmation and seven-key restore PASS.");
+  assert.deepEqual(restoredBackup,backupData,"Import must restore all eight categories in the real browser.");
+  console.log("Real-browser JSON export, download, validation, confirmation and eight-key restore PASS.");
 
   // Clear progress must remove the current versioned keys, including per-lesson scores.
   await page.evaluate(() => {
