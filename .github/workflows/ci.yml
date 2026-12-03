@@ -219,6 +219,8 @@ jobs:
           exit 1
       - name: Run full desktop and mobile browser audit
         run: node tests/level3-browser-audit.cjs
+      - name: Verify assembly editor usability and keyboard workflows
+        run: node tests/editor-usability.cjs
       - name: Verify XLAT through the real Step button
         run: node tests/xlat-interactive-8086.cjs
       - name: Verify XCHG through the real Step button
