@@ -1275,8 +1275,8 @@ function handleEditorKeydown(event){
  if((event.ctrlKey||event.metaKey)&&event.key==="Enter"){event.preventDefault();$("run").click();return;}
  if(event.key==="Tab"){event.preventDefault();if(event.shiftKey)indentEditorSelection(true);else if(this.selectionStart!==this.selectionEnd)indentEditorSelection(false);else replaceEditorSelection("    ",this.selectionStart,this.selectionEnd);return;}
  if(event.key==="Enter"&&!event.shiftKey&&!event.ctrlKey&&!event.altKey){
-  var before=this.value.slice(0,this.selectionStart),line=before.slice(before.lastIndexOf("\\n")+1),indent=(line.match(/^\\s*/)||[""])[0],extra=/:[ \\t]*(?:;.*)?$/.test(line.trimEnd())?"    ":"";
-  event.preventDefault();replaceEditorSelection("\\n"+indent+extra,this.selectionStart,this.selectionEnd);
+  var before=this.value.slice(0,this.selectionStart),line=before.slice(before.lastIndexOf("\n")+1),indent=(line.match(/^\s*/)||[""])[0],extra=/:[ \t]*(?:;.*)?$/.test(line.trimEnd())?"    ":"";
+  event.preventDefault();replaceEditorSelection("\n"+indent+extra,this.selectionStart,this.selectionEnd);
  }
 }
 var editorNode=$("code");
