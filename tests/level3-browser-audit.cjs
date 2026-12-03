@@ -998,10 +998,11 @@ const path = require("node:path");
   assert.equal(storedDesign.problem,"Les petites structures manquent d'un suivi centralisé.");
   assert.equal(storedDesign.milestones,"1. Entretiens utilisateurs\\n2. Prototype\\n3. Test pilote");
   // Validate rejected enum values through the public import workflow, not a private page-scope function.
-  const invalidProjectDoc={application:"Intel 8086 Lab",type:"project",projectVersion:2,project:{...JSON.parse(localStorage.getItem("i86-projects-v1"))[0],id:"invalid-category",design:{...JSON.parse(localStorage.getItem("i86-projects-v1"))[0].design,type:"Catégorie inconnue"}}};
+  const validStoredProject=await page.evaluate(()=>JSON.parse(localStorage.getItem("i86-projects-v1"))[0]);
+  const invalidProjectDoc={application:"Intel 8086 Lab",type:"project",projectVersion:2,project:{...validStoredProject,id:"invalid-category",design:{...validStoredProject.design,type:"Catégorie inconnue"}}};
   await page.locator("#projectImportFile").setInputFiles({name:"invalid-project.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(invalidProjectDoc))});
-  await page.waitForFunction(()=>document.querySelector("#ideaStatus").textContent.includes("Fichier invalide"));
-  assert.equal(await page.locator("#savedProjectCount").textContent(),"2 projets","Import must reject unknown project design categories.");
+  await page.waitForFunction(()=>document.querySelector("#ideaStatus").textContent.includes("Fichier invalide ou format de projet non pris en charge"));
+  assert.equal(await page.locator("#savedProjectCount").textContent(),"1 projet","Import must reject unknown project design categories without changing the portfolio.");
   assert.equal(await page.locator("#projectActive").textContent(),"1","Planified projects must be counted in the portfolio overview.");
 
   const projectCard=page.locator(".saved-project-card").filter({has:page.getByRole("heading",{name:"Projet Playwright"})});
