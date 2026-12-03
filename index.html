@@ -1318,7 +1318,7 @@ function newProjectForm(){
  $("projectFormHeading").textContent="Créer un dossier de projet";$("deleteCurrentProject").disabled=true;projectStatus("Nouveau dossier prêt : commence par définir le problème et le résultat visé.",false);
 }
 function loadProjectIntoEditor(project){if(!project.code.trim()){projectStatus("Ce dossier ne contient pas de code assembleur à envoyer à l’éditeur.",true);return;}setEditorCode(project.code,true);navigate("editor",true);resetCPU();status("Code du projet « "+project.title+" » chargé dans l’éditeur. Le programme n’a pas été exécuté.",false);}
-function currentProjectForExport(){var list=readProjects(),saved=list.find(function(p){return p.id===activeProjectId;});if(saved)return saved;var p=projectFromForm();return validateProjectRecord(p)?p:null;}
+function currentProjectForExport(){var draft=projectFromForm();if(validateProjectRecord(draft))return normalizeProject(draft);return null;}
 function downloadProject(project){var documentData={application:"Intel 8086 Lab",type:"project",projectVersion:2,exportedAt:new Date().toISOString(),project:normalizeProject(project)};var blob=new Blob([JSON.stringify(documentData,null,2)],{type:"application/json;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=project.title.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"projet-8086";a.download+=".json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1000);}
 $("newProject").onclick=newProjectForm;
 $("projectSearch").oninput=renderProjects;
