@@ -240,7 +240,7 @@ function restoreBackupDocument(doc){
  }
  completed=new Set(doc.data["i86-lessons-v2"]);passed=new Set(doc.data["i86-exercises"]);
  chapterScores=doc.data["i86-chapter-scores-v2"];lessonScores=doc.data["i86-lesson-scores-v2"];
- $("projectTitle").value=doc.data["i86-title"];$("projectIdea").value=doc.data["i86-idea"];setEditorCode(doc.data["i86-code"],false);
+ $("projectTitle").value=doc.data["i86-title"];$("projectIdea").value=doc.data["i86-idea"];$("code").value=doc.data["i86-code"];if(typeof refreshEditorChrome==="function")refreshEditorChrome();
  renderLessons();renderExercises();stats();
 }
 function describeBackup(doc){
