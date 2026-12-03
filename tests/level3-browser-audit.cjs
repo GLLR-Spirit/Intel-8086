@@ -974,7 +974,9 @@ const path = require("node:path");
 
 
   // Project workspace: CRUD, search, duplicate, per-project JSON export/import and editor hand-off.
+  await page.evaluate(()=>localStorage.removeItem("i86-projects-v1"));
   await page.locator('[data-view="projects"]').click();
+  await page.locator("#projectSearch").fill("");
   await page.locator("#newProject").click();
   await page.locator("#projectTitle").fill("Projet Playwright");
   await page.locator("#projectIdea").fill("Valider la gestion multi-projets.");
