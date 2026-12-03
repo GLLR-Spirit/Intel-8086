@@ -79,7 +79,7 @@ const valid = makeData();
     seed[key] = ["i86-title", "i86-idea", "i86-code"].includes(key) ? value : JSON.stringify(value);
   });
   const sandbox = load(makeStore(seed));
-  assert.deepEqual(JSON.parse(JSON.stringify(sandbox.readCurrentBackupData())), valid);
+  assert.deepEqual(JSON.parse(JSON.stringify(sandbox.readCurrentBackupData())), { ...valid, "i86-projects-v1": [] });
 }
 {
   const old = makeData(), next = makeData();
@@ -154,4 +154,25 @@ const valid = makeData();
   const doc = { application: "Intel 8086 Lab", backupVersion: 1, createdAt: new Date().toISOString(), data: valid };
   assert.throws(() => sandbox.restoreBackupDocument(inRealm(sandbox, doc)), /Impossible de lire les données actuelles/);
 }
-console.log("12 groupes de tests sauvegarde/restauration exécutés avec succès.");
+{
+  const sandbox=load(makeStore());
+  const project={id:"p-1",title:"Projet test",description:"Description",code:"MOV AX, 1\\nHLT",createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};
+  const current={...makeData(),"i86-projects-v1":[{...project,design:{type:"Invention / innovation",stage:"Prototypage",status:"En cours",problem:"Besoin à résoudre",audience:"Utilisateurs",solution:"Prototype",value:"Différenciation",requirements:"Fonctions clés",resources:"Compétences et matériel",milestones:"Étude\\nPrototype\\nTest",risks:"Coûts et délais",validation:"Tests utilisateurs",notes:"Décisions"}}]};
+  assert.equal(sandbox.validateBackupData(inRealm(sandbox,current)),null,"Current eight-category backups with structured design briefs must validate.");
+  assert.match(sandbox.validateBackupData(inRealm(sandbox,{...current,"i86-projects-v1":[{...project,title:""}]})),/liste des projets/,"Invalid project records must be rejected.");
+  assert.match(sandbox.validateBackupData(inRealm(sandbox,{...current,"i86-projects-v1":[{...current["i86-projects-v1"][0],design:{...current["i86-projects-v1"][0].design,problem:42}}]})),/liste des projets/,"Invalid design field types must be rejected.");
+  assert.match(sandbox.validateBackupData(inRealm(sandbox,{...current,"i86-projects-v1":[{...current["i86-projects-v1"][0],design:{...current["i86-projects-v1"][0].design,type:"Catégorie inconnue"}}]})),/liste des projets/,"Unknown project types must be rejected.");
+  assert.match(sandbox.validateBackupData(inRealm(sandbox,{...current,"i86-projects-v1":[{...current["i86-projects-v1"][0],design:{...current["i86-projects-v1"][0].design,stage:"Étape inconnue"}}]})),/liste des projets/,"Unknown project stages must be rejected.");
+  assert.match(sandbox.validateBackupData(inRealm(sandbox,{...current,"i86-projects-v1":[{...current["i86-projects-v1"][0],design:{...current["i86-projects-v1"][0].design,status:"État inconnu"}}]})),/liste des projets/,"Unknown project statuses must be rejected.");
+  assert.match(sandbox.validateBackupData(inRealm(sandbox,{...current,"i86-projects-v1":[project,{...project}]})),/liste des projets/,"Duplicate project IDs must be rejected.");
+  assert.deepEqual(JSON.parse(JSON.stringify(sandbox.validateBackupProjectCollection([]))),true);
+}
+{
+  const store=makeStore(),sandbox=load(store);
+  const data=sandbox.readCurrentBackupData();
+  assert.deepEqual(JSON.parse(JSON.stringify(data["i86-projects-v1"])),[],"Legacy local profiles must default to an empty project collection.");
+  const legacy={application:"Intel 8086 Lab",backupVersion:1,createdAt:new Date().toISOString(),data:makeData()};
+  sandbox.restoreBackupDocument(inRealm(sandbox,legacy));
+  assert.equal(store.getItem("i86-projects-v1"),"[]","Restoring a legacy seven-category backup must initialize projects without failure.");
+}
+console.log("14 groupes de tests sauvegarde/restauration exécutés avec succès.");

@@ -895,7 +895,11 @@ const path = require("node:path");
     "i86-lesson-scores-v2": {"0-0":3,"16-2":2},
     "i86-title": "Projet navigateur",
     "i86-idea": "Restauration réelle Playwright",
-    "i86-code": "MOV AX, 1234h\\nHLT"
+    "i86-code": "MOV AX, 1234h\\nHLT",
+    "i86-projects-v1": [{
+      id:"project-backup-test",title:"Projet sauvegardé",description:"Test de restauration des projets",
+      code:"MOV AX, 7\\nHLT",createdAt:"2026-12-03T10:00:00.000Z",updatedAt:"2026-12-03T10:00:00.000Z"
+    }]
   };
   await page.evaluate(data => {
     for (const [key,value] of Object.entries(data)) {
@@ -911,7 +915,7 @@ const path = require("node:path");
   const exportedBackup = JSON.parse(fs.readFileSync(backupPath,"utf8"));
   assert.equal(exportedBackup.application,"Intel 8086 Lab");
   assert.equal(exportedBackup.backupVersion,1);
-  assert.deepEqual(exportedBackup.data,backupData,"Downloaded JSON must contain all seven local data categories.");
+  assert.deepEqual(exportedBackup.data,backupData,"Downloaded JSON must contain all eight local data categories.");
   await page.evaluate(() => localStorage.setItem("i86-title","Valeur modifiée après export"));
   await page.locator("#backupFile").setInputFiles(backupPath);
   await page.waitForFunction(() => document.querySelector("#restoreBackup").disabled === false);
@@ -924,10 +928,11 @@ const path = require("node:path");
     "i86-lesson-scores-v2":JSON.parse(localStorage.getItem("i86-lesson-scores-v2")),
     "i86-title":localStorage.getItem("i86-title"),
     "i86-idea":localStorage.getItem("i86-idea"),
-    "i86-code":localStorage.getItem("i86-code")
+    "i86-code":localStorage.getItem("i86-code"),
+    "i86-projects-v1":JSON.parse(localStorage.getItem("i86-projects-v1"))
   }));
-  assert.deepEqual(restoredBackup,backupData,"Import must restore all seven categories in the real browser.");
-  console.log("Real-browser JSON export, download, validation, confirmation and seven-key restore PASS.");
+  assert.deepEqual(restoredBackup,backupData,"Import must restore all eight categories in the real browser.");
+  console.log("Real-browser JSON export, download, validation, confirmation and eight-key restore PASS.");
 
   // Clear progress must remove the current versioned keys, including per-lesson scores.
   await page.evaluate(() => {
@@ -969,6 +974,98 @@ const path = require("node:path");
 
 
 
+  // Project workspace: CRUD, search, duplicate, per-project JSON export/import and editor hand-off.
+  await page.evaluate(()=>localStorage.removeItem("i86-projects-v1"));
+  await page.locator('[data-view="projects"]').click();
+  await page.locator("#projectSearch").fill("");
+  await page.locator("#newProject").click();
+  await page.locator("#projectTitle").fill("Projet Playwright");
+  await page.locator("#projectType").selectOption("Entreprise / startup");
+  await page.locator("#projectStage").selectOption("Étude de faisabilité");
+  await page.locator("#projectStatus").selectOption("Planifié");
+  await page.locator("#projectIdea").fill("Valider la gestion multi-projets.");
+  await page.locator("#projectProblem").fill("Les petites structures manquent d'un suivi centralisé.");
+  await page.locator("#projectAudience").fill("Petites entreprises et indépendants.");
+  await page.locator("#projectSolution").fill("Un tableau de bord de suivi des demandes.");
+  await page.locator("#projectMilestones").fill("1. Entretiens utilisateurs\\n2. Prototype\\n3. Test pilote");
+  await page.locator("#projectCode").fill("MOV AX, 7\\nMOV BX, 5\\nADD AX, BX\\nHLT");
+  await page.locator("#saveIdea").click();
+  assert.match(await page.locator("#ideaStatus").textContent(),/Dossier de conception enregistré/);
+  assert.equal(await page.locator("#savedProjectCount").textContent(),"1 projet");
+  const storedDesign=await page.evaluate(()=>JSON.parse(localStorage.getItem("i86-projects-v1"))[0].design);
+  assert.equal(storedDesign.type,"Entreprise / startup");
+  assert.equal(storedDesign.stage,"Étude de faisabilité");
+  assert.equal(storedDesign.problem,"Les petites structures manquent d'un suivi centralisé.");
+  assert.equal(storedDesign.milestones,"1. Entretiens utilisateurs\\n2. Prototype\\n3. Test pilote");
+  // Validate rejected enum values through the public import workflow, not a private page-scope function.
+  const validStoredProject=await page.evaluate(()=>JSON.parse(localStorage.getItem("i86-projects-v1"))[0]);
+  const invalidProjectDoc={application:"Intel 8086 Lab",type:"project",projectVersion:2,project:{...validStoredProject,id:"invalid-category",design:{...validStoredProject.design,type:"Catégorie inconnue"}}};
+  await page.locator("#projectImportFile").setInputFiles({name:"invalid-project.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(invalidProjectDoc))});
+  await page.waitForFunction(()=>document.querySelector("#ideaStatus").textContent.includes("Fichier invalide ou format de projet non pris en charge"));
+  assert.equal(await page.locator("#savedProjectCount").textContent(),"1 projet","Import must reject unknown project design categories without changing the portfolio.");
+  assert.equal(await page.locator("#projectActive").textContent(),"1","Planified projects must be counted in the portfolio overview.");
+  assert.equal(await page.locator("#projectActive").locator("..").locator("small").textContent(),"Actifs / planifiés","The active metric label must include planned projects.");
+
+  const projectCard=page.locator(".saved-project-card").filter({has:page.getByRole("heading",{name:"Projet Playwright"})});
+  assert.equal(await projectCard.count(),1,"A saved project must appear in the project list.");
+  await projectCard.locator('[data-project-action="duplicate"]').click();
+  assert.equal(await page.locator("#savedProjectCount").textContent(),"2 projets","Duplicate must create a separate project.");
+  const duplicateDesign=await page.evaluate(()=>JSON.parse(localStorage.getItem("i86-projects-v1"))[1].design);
+  assert.equal(duplicateDesign.type,"Entreprise / startup","Duplicate must preserve the complete design brief.");
+  await page.locator("#projectSearch").fill("Playwright");
+  assert.equal(await page.locator(".saved-project-card").count(),2,"Search must match title and description.");
+  await page.locator("#projectSearch").fill("aucun-resultat");
+  assert.equal(await page.locator(".saved-project-card").count(),0,"Search must filter the saved-project collection.");
+  await page.locator("#projectSearch").fill("");
+  await page.locator("#newProject").click();
+  await page.locator("#projectTitle").fill("Projet exporté");
+  await page.locator("#projectType").selectOption("Invention / innovation");
+  await page.locator("#projectProblem").fill("Mesurer les conditions météo locales.");
+  await page.locator("#projectSolution").fill("Un prototype autonome de mesure.");
+  await page.locator("#projectIdea").fill("Projet JSON individuel.");
+  await page.locator("#projectCode").fill("MOV AX, 1234h\\nHLT");
+  const projectDownloadPromise=page.waitForEvent("download");
+  await page.locator("#exportProject").click();
+  const projectDownload=await projectDownloadPromise;
+  const projectPath=path.join("artifacts","intel8086-project.json");
+  await projectDownload.saveAs(projectPath);
+  const exportedProject=JSON.parse(fs.readFileSync(projectPath,"utf8"));
+  assert.equal(exportedProject.application,"Intel 8086 Lab");
+  assert.equal(exportedProject.type,"project");
+  assert.equal(exportedProject.project.title,"Projet exporté");
+  assert.equal(exportedProject.project.code,"MOV AX, 1234h\\nHLT");
+  assert.equal(exportedProject.project.design.type,"Invention / innovation");
+  assert.equal(exportedProject.project.design.problem,"Mesurer les conditions météo locales.");
+  assert.equal(exportedProject.project.design.solution,"Un prototype autonome de mesure.");
+  const importedDoc={...exportedProject,project:{...exportedProject.project,id:"external-id"}};
+  await page.locator("#projectImportFile").setInputFiles({name:"import-project.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(importedDoc))});
+  await page.waitForFunction(()=>document.querySelector("#savedProjectCount").textContent==="3 projets");
+  assert.equal(await page.locator(".saved-project-card").count(),3,"Import must add a project without overwriting existing projects.");
+  const importedCard=page.locator(".saved-project-card").filter({has:page.getByRole("heading",{name:"Projet exporté"})}).last();
+  await importedCard.locator('[data-project-action="load"]').click();
+  await page.waitForFunction(()=>document.querySelector("#view-editor").classList.contains("active"));
+  assert.equal(await page.locator("#code").inputValue(),"MOV AX, 1234h\\nHLT","Opening a project must transfer its source to the editor.");
+  assert.match(await page.locator("#status").textContent(),/n’a pas été exécuté/,"Opening a project must not execute its program.");
+  await page.locator('[data-view="projects"]').click();
+  const deleteTarget=page.locator(".saved-project-card").filter({has:page.getByRole("heading",{name:"Projet exporté"})}).last();
+  page.once("dialog",dialog=>dialog.accept());
+  await deleteTarget.locator('[data-project-action="delete"]').click();
+  assert.equal(await page.locator("#savedProjectCount").textContent(),"2 projets","Delete must remove only the selected project.");
+
+  // Regression: duplicating the maximum-length title must preserve the 120-character schema limit.
+  await page.locator("#newProject").click();
+  const maximumTitle="X".repeat(120);
+  await page.locator("#projectTitle").fill(maximumTitle);
+  await page.locator("#saveIdea").click();
+  const longTitleCard=page.locator(".saved-project-card").filter({has:page.getByRole("heading",{name:maximumTitle})});
+  assert.equal(await longTitleCard.count(),1,"A project with the maximum allowed title must save.");
+  await longTitleCard.locator('[data-project-action="duplicate"]').click();
+  const longTitleCopy=maximumTitle.slice(0,120-" (copie)".length)+" (copie)";
+  assert.equal(longTitleCopy.length,120,"The duplicate title must remain within the schema limit.");
+  assert.equal(await page.locator(".saved-project-card").filter({has:page.getByRole("heading",{name:longTitleCopy})}).count(),1,
+    "Duplicating a 120-character title must create a valid copy without exceeding the title limit.");
+  console.log("Project workspace create/duplicate/search/delete, JSON export/import, safe editor hand-off and long-title duplication PASS.");
+
   // Accessibility: visible names, keyboard order and responsive width across all primary views.
   const unnamedControlsFor = async rootSelector => page.locator(rootSelector).evaluate(root=>{
     const controls=[...root.querySelectorAll('button,input:not([type="hidden"]),select,textarea,a[href],[role="button"],[role="link"]')];
@@ -992,7 +1089,7 @@ const path = require("node:path");
     const unnamed=await unnamedControlsFor("#lessonDetail");
     assert.deepEqual(unnamed,[],"Chapter "+(Number(chapterValue)+1)+" contains controls without accessible names: "+JSON.stringify(unnamed));
   }
-  for(const view of ["learn","exercises","editor","tools"]){
+  for(const view of ["learn","exercises","editor","projects","tools"]){
     await page.locator('[data-view="'+view+'"]').click();
     const unnamed=await unnamedControlsFor("#view-"+view);
     assert.deepEqual(unnamed,[],"The "+view+" view contains controls without accessible names: "+JSON.stringify(unnamed));
@@ -1003,7 +1100,7 @@ const path = require("node:path");
   assert.deepEqual(positiveTabIndexes,[],"Positive tabindex values must not disrupt natural keyboard order.");
   for(const width of [320,390,768,1280]){
     await page.setViewportSize({width,height:900});
-    for(const view of ["learn","exercises","editor","tools"]){
+    for(const view of ["learn","exercises","editor","projects","tools"]){
       await page.locator('[data-view="'+view+'"]').click();
       const metrics=await page.evaluate(()=>({
         viewport:window.innerWidth,
