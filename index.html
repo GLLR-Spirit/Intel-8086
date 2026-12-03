@@ -1268,18 +1268,26 @@ function indentEditorSelection(outdent){
  editor.dispatchEvent(new Event("input",{bubbles:true}));
 }
 setEditorCode(storageGet("i86-code",$("code").value),false);
-$("code").addEventListener("input",function(){refreshEditorChrome();saveEditorCode(false);});
-$("code").addEventListener("scroll",function(){var gutter=$("editorGutter");if(gutter)gutter.scrollTop=this.scrollTop;});
-["click","keyup","select","focus"].forEach(function(type){$("code").addEventListener(type,updateEditorCursor);});
-$("code").addEventListener("keydown",function(event){
+function handleEditorInput(){refreshEditorChrome();saveEditorCode(false);}
+function handleEditorScroll(){var gutter=$("editorGutter");if(gutter)gutter.scrollTop=this.scrollTop;}
+function handleEditorKeydown(event){
  if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="s"){event.preventDefault();saveEditorCode(true);return;}
  if((event.ctrlKey||event.metaKey)&&event.key==="Enter"){event.preventDefault();$("run").click();return;}
  if(event.key==="Tab"){event.preventDefault();if(event.shiftKey)indentEditorSelection(true);else if(this.selectionStart!==this.selectionEnd)indentEditorSelection(false);else replaceEditorSelection("    ",this.selectionStart,this.selectionEnd);return;}
  if(event.key==="Enter"&&!event.shiftKey&&!event.ctrlKey&&!event.altKey){
-  var before=this.value.slice(0,this.selectionStart),line=before.slice(before.lastIndexOf("\n")+1),indent=(line.match(/^\s*/)||[""])[0],extra=/:[ \t]*(?:;.*)?$/.test(line.trimEnd())?"    ":"";
-  event.preventDefault();replaceEditorSelection("\n"+indent+extra,this.selectionStart,this.selectionEnd);
+  var before=this.value.slice(0,this.selectionStart),line=before.slice(before.lastIndexOf("\\n")+1),indent=(line.match(/^\\s*/)||[""])[0],extra=/:[ \\t]*(?:;.*)?$/.test(line.trimEnd())?"    ":"";
+  event.preventDefault();replaceEditorSelection("\\n"+indent+extra,this.selectionStart,this.selectionEnd);
  }
-});
+}
+var editorNode=$("code");
+if(typeof editorNode.addEventListener==="function"){
+ editorNode.addEventListener("input",handleEditorInput);
+ editorNode.addEventListener("scroll",handleEditorScroll);
+ ["click","keyup","select","focus"].forEach(function(type){editorNode.addEventListener(type,updateEditorCursor);});
+ editorNode.addEventListener("keydown",handleEditorKeydown);
+}else{
+ editorNode.oninput=handleEditorInput;editorNode.onscroll=handleEditorScroll;editorNode.onkeyup=updateEditorCursor;editorNode.onselect=updateEditorCursor;editorNode.onfocus=updateEditorCursor;editorNode.onkeydown=handleEditorKeydown;
+}
 $("save").onclick=function(){saveEditorCode(true);};
 refreshEditorChrome();
 $("example").onclick=function(){setEditorCode("; Calculer 4 x 3 avec une boucle\nMOV AX, 0\nMOV CX, 4\nDEBUT:\nADD AX, 3\nLOOP DEBUT\nHLT",true);resetCPU();};
