@@ -895,7 +895,11 @@ const path = require("node:path");
     "i86-lesson-scores-v2": {"0-0":3,"16-2":2},
     "i86-title": "Projet navigateur",
     "i86-idea": "Restauration réelle Playwright",
-    "i86-code": "MOV AX, 1234h\\nHLT"
+    "i86-code": "MOV AX, 1234h\\nHLT",
+    "i86-projects-v1": [{
+      id:"project-backup-test",title:"Projet sauvegardé",description:"Test de restauration des projets",
+      code:"MOV AX, 7\\nHLT",createdAt:"2026-12-03T10:00:00.000Z",updatedAt:"2026-12-03T10:00:00.000Z"
+    }]
   };
   await page.evaluate(data => {
     for (const [key,value] of Object.entries(data)) {
@@ -969,6 +973,54 @@ const path = require("node:path");
 
 
 
+  // Project workspace: CRUD, search, duplicate, per-project JSON export/import and editor hand-off.
+  await page.locator('[data-view="projects"]').click();
+  await page.locator("#newProject").click();
+  await page.locator("#projectTitle").fill("Projet Playwright");
+  await page.locator("#projectIdea").fill("Valider la gestion multi-projets.");
+  await page.locator("#projectCode").fill("MOV AX, 7\\nMOV BX, 5\\nADD AX, BX\\nHLT");
+  await page.locator("#saveIdea").click();
+  assert.match(await page.locator("#ideaStatus").textContent(),/Projet enregistré/);
+  assert.equal(await page.locator("#savedProjectCount").textContent(),"1 projet");
+  const projectCard=page.locator(".saved-project-card").filter({has:page.getByRole("heading",{name:"Projet Playwright"})});
+  assert.equal(await projectCard.count(),1,"A saved project must appear in the project list.");
+  await projectCard.locator('[data-project-action="duplicate"]').click();
+  assert.equal(await page.locator("#savedProjectCount").textContent(),"2 projets","Duplicate must create a separate project.");
+  await page.locator("#projectSearch").fill("Playwright");
+  assert.equal(await page.locator(".saved-project-card").count(),2,"Search must match title and description.");
+  await page.locator("#projectSearch").fill("aucun-resultat");
+  assert.equal(await page.locator(".saved-project-card").count(),0,"Search must filter the saved-project collection.");
+  await page.locator("#projectSearch").fill("");
+  await page.locator("#newProject").click();
+  await page.locator("#projectTitle").fill("Projet exporté");
+  await page.locator("#projectIdea").fill("Projet JSON individuel.");
+  await page.locator("#projectCode").fill("MOV AX, 1234h\\nHLT");
+  const projectDownloadPromise=page.waitForEvent("download");
+  await page.locator("#exportProject").click();
+  const projectDownload=await projectDownloadPromise;
+  const projectPath=path.join("artifacts","intel8086-project.json");
+  await projectDownload.saveAs(projectPath);
+  const exportedProject=JSON.parse(fs.readFileSync(projectPath,"utf8"));
+  assert.equal(exportedProject.application,"Intel 8086 Lab");
+  assert.equal(exportedProject.type,"project");
+  assert.equal(exportedProject.project.title,"Projet exporté");
+  assert.equal(exportedProject.project.code,"MOV AX, 1234h\\nHLT");
+  const importedDoc={...exportedProject,project:{...exportedProject.project,id:"external-id"}};
+  await page.locator("#projectImportFile").setInputFiles({name:"import-project.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(importedDoc))});
+  await page.waitForFunction(()=>document.querySelector("#savedProjectCount").textContent==="3 projets");
+  assert.equal(await page.locator(".saved-project-card").count(),3,"Import must add a project without overwriting existing projects.");
+  const importedCard=page.locator(".saved-project-card").filter({has:page.getByRole("heading",{name:"Projet exporté"})}).last();
+  await importedCard.locator('[data-project-action="load"]').click();
+  await page.waitForFunction(()=>document.querySelector("#view-editor").classList.contains("active"));
+  assert.equal(await page.locator("#code").inputValue(),"MOV AX, 1234h\\nHLT","Opening a project must transfer its source to the editor.");
+  assert.match(await page.locator("#status").textContent(),/n’a pas été exécuté/,"Opening a project must not execute its program.");
+  await page.locator('[data-view="projects"]').click();
+  const deleteTarget=page.locator(".saved-project-card").filter({has:page.getByRole("heading",{name:"Projet exporté"})}).last();
+  page.once("dialog",dialog=>dialog.accept());
+  await deleteTarget.locator('[data-project-action="delete"]').click();
+  assert.equal(await page.locator("#savedProjectCount").textContent(),"2 projets","Delete must remove only the selected project.");
+  console.log("Project workspace create/duplicate/search/delete, JSON export/import and safe editor hand-off PASS.");
+
   // Accessibility: visible names, keyboard order and responsive width across all primary views.
   const unnamedControlsFor = async rootSelector => page.locator(rootSelector).evaluate(root=>{
     const controls=[...root.querySelectorAll('button,input:not([type="hidden"]),select,textarea,a[href],[role="button"],[role="link"]')];
@@ -992,7 +1044,7 @@ const path = require("node:path");
     const unnamed=await unnamedControlsFor("#lessonDetail");
     assert.deepEqual(unnamed,[],"Chapter "+(Number(chapterValue)+1)+" contains controls without accessible names: "+JSON.stringify(unnamed));
   }
-  for(const view of ["learn","exercises","editor","tools"]){
+  for(const view of ["learn","exercises","editor","projects","tools"]){
     await page.locator('[data-view="'+view+'"]').click();
     const unnamed=await unnamedControlsFor("#view-"+view);
     assert.deepEqual(unnamed,[],"The "+view+" view contains controls without accessible names: "+JSON.stringify(unnamed));
@@ -1003,7 +1055,7 @@ const path = require("node:path");
   assert.deepEqual(positiveTabIndexes,[],"Positive tabindex values must not disrupt natural keyboard order.");
   for(const width of [320,390,768,1280]){
     await page.setViewportSize({width,height:900});
-    for(const view of ["learn","exercises","editor","tools"]){
+    for(const view of ["learn","exercises","editor","projects","tools"]){
       await page.locator('[data-view="'+view+'"]').click();
       const metrics=await page.evaluate(()=>({
         viewport:window.innerWidth,
