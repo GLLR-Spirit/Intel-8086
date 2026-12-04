@@ -324,3 +324,8 @@ The mission remains in progress. Passing automated suites is evidence for the te
 - EX39 conserve sa grille d'autoévaluation et son exemple de réponse sur `main` ; aucune validation sémantique automatique n'est revendiquée.
 - La certification pédagogique complète des 48 exercices reste ouverte : les contrôles automatisés ne remplacent pas l'évaluation humaine indépendante.
 - Aucun déploiement n'est déclenché par cette réconciliation.
+
+
+## Suivi de la revue indépendante EX01–EX48 — 4 décembre 2026
+
+Le rapport `exercise-independent-review-2026-11-28.md` est conservé comme instantané de détection sur l'ancien commit. Les répétitions EX14/EX20, EX27/EX41 et EX33/EX46 ont été traitées par les refontes d'EX20, EX41 et EX46. Les écarts ciblés EX18, EX24, EX26, EX36, EX38 et EX40 disposent désormais de méthodes et de contrôles automatisés associés. La campagne EX01–EX48 et la CI post-fusion ont réussi. Cette preuve ne vaut pas certification pédagogique indépendante exhaustive ; EX39 conserve une dimension d'évaluation humaine. Aucun déploiement.
