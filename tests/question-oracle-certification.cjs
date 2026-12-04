@@ -1544,11 +1544,17 @@ assert.equal(manifest.oracleCoverageSummary.officialCertificationCount, 384, "Au
 assert.equal(manifest.oracleCoverageSummary.remainingOfficialCertification, 300, "Official individual certification backlog remains separately tracked");
 
 const reviewedQuestionIds = [];
+const reviewStatusTotals = { passed: 0, corrected: 0, needsRevision: 0, blocked: 0 };
 for (const batch of manifest.independentReviewBatches) {
   const review = JSON.parse(fs.readFileSync(batch.path, "utf8"));
   const expectedChapterIds = key.questions.filter(question => question.chapter === batch.chapter).map(question => question.id).sort();
   const actualChapterIds = review.records.map(record => record.id).sort();
   assert.equal(review.summary.questionsReviewed, 19, "Each listed individual review must cover 19 questions: chapter " + batch.chapter);
+  for (const status of Object.keys(reviewStatusTotals)) {
+    const actualCount = review.records.filter(record => record.result === status).length;
+    assert.equal(review.summary[status] ?? 0, actualCount, "Review summary status count must match individual records (" + status + "): chapter " + batch.chapter);
+    reviewStatusTotals[status] += actualCount;
+  }
   assert.deepEqual(actualChapterIds, expectedChapterIds, "Individual review must cover each chapter question exactly once: chapter " + batch.chapter);
   assert.equal(new Set(actualChapterIds).size, 19, "Individual review must not duplicate IDs: chapter " + batch.chapter);
   assert.equal(review.summary.officialCertificationCountAfter, manifest.oracleCoverageSummary.officialCertificationCount,
@@ -1558,6 +1564,10 @@ for (const batch of manifest.independentReviewBatches) {
 assert.equal(new Set(reviewedQuestionIds).size, reviewedQuestionIds.length, "Individual review batches must not overlap question IDs");
 assert.equal(reviewedQuestionIds.length, manifest.oracleCoverageSummary.individuallyReviewedQuestions,
   "Individual review total must match the actual records loaded from all listed chapter files");
+assert.equal(reviewStatusTotals.passed, manifest.oracleCoverageSummary.individuallyReviewedPassed, "Manifest passed count must match individual review records");
+assert.equal(reviewStatusTotals.corrected, manifest.oracleCoverageSummary.individuallyReviewedCorrected, "Manifest corrected count must match individual review records");
+assert.equal(reviewStatusTotals.blocked, manifest.oracleCoverageSummary.individuallyReviewedBlocked, "Manifest blocked count must match individual review records");
+assert.equal(reviewStatusTotals.needsRevision, 0, "No individual review record may remain in needsRevision status");
 assert.equal(manifest.oracleCoverageSummary.individualReviewChapters.length, manifest.independentReviewBatches.length,
   "Review chapter index and review batch list must stay aligned");
 
