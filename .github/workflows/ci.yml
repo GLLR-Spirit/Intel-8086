@@ -27,6 +27,8 @@ jobs:
           node-version: 22
       - name: Run simulator smoke tests
         run: node tests/smoke.cjs
+      - name: Verify assembly editor syntax highlighting and escaping
+        run: node tests/editor-syntax-highlight.cjs
       - name: Validate tools and references interface
         run: node tests/tools-references.cjs
       - name: Run local backup and restore tests
