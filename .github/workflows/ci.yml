@@ -93,6 +93,8 @@ jobs:
         run: node tests/modrm-matrix.cjs
       - name: Run independent ALU operand-form matrix
         run: node tests/alu-forms-8086.cjs
+      - name: Run ALU memory effective-address and segment matrix
+        run: node tests/alu-memory-effective-address-8086.cjs
       - name: Run exhaustive 8-bit ALU oracle and representative simulator differential audit
         run: node tests/alu-exhaustive-byte-pairs-8086.cjs
       - name: Run 16-bit ALU operand-domain and FLAGS matrix
