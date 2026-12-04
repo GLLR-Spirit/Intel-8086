@@ -1,6 +1,6 @@
 # Inventaire canonique — jeu d'instructions Intel 8086
 
-**Dernière actualisation :** 26 novembre 2026, branche `main`.  
+**Dernière actualisation :** 4 décembre 2026, branche `main`.  
 **Statut :** inventaire de travail à confronter aux tables des manuels Intel avant de déclarer l'exhaustivité certifiée. Les statuts de couverture courants sont tenus dans `docs/coverage-audit-8086.md`.  
 **Périmètre :** instructions du processeur Intel 8086 d'origine (pas 80186/80286+), avec séparation entre mnémotechniques principales, synonymes documentés et préfixes.  
 **Règle de comptage :** une ligne = une graphie mnémotechnique ; les alias restent des entrées propres afin de pouvoir les auditer individuellement.
@@ -85,9 +85,9 @@ Cet inventaire est indépendant des 64 entrées documentaires de l'interface. Il
 | JCXZ | Saut si CX vaut zéro | — | Test source/binaire ; CX préservé et cible rel8 vérifiés |
 | LOOP | Boucle avec décrémentation de CX | — | Test source/binaire ; CX, FLAGS et cible rel8 vérifiés |
 | LOOPE | Boucle si égalité / ZF=1 | LOOPZ | Test source/binaire ; CX, ZF, FLAGS et cible rel8 vérifiés |
-| LOOPZ | Synonyme de LOOPE | LOOPE | À auditer |
+| LOOPZ | Synonyme de LOOPE | LOOPE | `tests/mnemonic-aliases-8086.cjs` : opcode E1h identique à LOOPE vérifié |
 | LOOPNE | Boucle si non-égalité / ZF=0 | LOOPNZ | Test source/binaire ; CX, ZF, FLAGS et cible rel8 vérifiés |
-| LOOPNZ | Synonyme de LOOPNE | LOOPNE | À auditer |
+| LOOPNZ | Synonyme de LOOPNE | LOOPNE | `tests/mnemonic-aliases-8086.cjs` : opcode E0h identique à LOOPNE vérifié |
 
 ## 5. Sauts conditionnels (conditions et synonymes)
 
@@ -95,36 +95,36 @@ Chaque graphie ci-dessous est conservée comme entrée autonome. Les synonymes n
 
 | Mnémotechnique | Condition logique | Alias | Contrôle |
 |---|---|---|---|
-| JO | OF=1 | — | À auditer |
-| JNO | OF=0 | — | À auditer |
-| JB | CF=1 | JC, JNAE | À auditer |
-| JC | CF=1 | JB, JNAE | À auditer |
-| JNAE | CF=1 | JB, JC | À auditer |
-| JAE | CF=0 | JNB, JNC | À auditer |
-| JNB | CF=0 | JAE, JNC | À auditer |
-| JNC | CF=0 | JAE, JNB | À auditer |
-| JZ | ZF=1 | JE | À auditer |
-| JE | ZF=1 | JZ | À auditer |
-| JNZ | ZF=0 | JNE | À auditer |
-| JNE | ZF=0 | JNZ | À auditer |
-| JBE | CF=1 ou ZF=1 | JNA | À auditer |
-| JNA | CF=1 ou ZF=1 | JBE | À auditer |
-| JA | CF=0 et ZF=0 | JNBE | À auditer |
-| JNBE | CF=0 et ZF=0 | JA | À auditer |
-| JS | SF=1 | — | À auditer |
-| JNS | SF=0 | — | À auditer |
-| JP | PF=1 | JPE | À auditer |
-| JPE | PF=1 | JP | À auditer |
-| JNP | PF=0 | JPO | À auditer |
-| JPO | PF=0 | JNP | À auditer |
-| JL | SF≠OF | JNGE | À auditer |
-| JNGE | SF≠OF | JL | À auditer |
-| JGE | SF=OF | JNL | À auditer |
-| JNL | SF=OF | JGE | À auditer |
-| JLE | ZF=1 ou SF≠OF | JNG | À auditer |
-| JNG | ZF=1 ou SF≠OF | JLE | À auditer |
-| JG | ZF=0 et SF=OF | JNLE | À auditer |
-| JNLE | ZF=0 et SF=OF | JG | À auditer |
+| JO | OF=1 | — | Condition canonique vérifiée dans `tests/relative-branches.cjs` (source/binaire) |
+| JNO | OF=0 | — | Condition canonique vérifiée dans `tests/relative-branches.cjs` (source/binaire) |
+| JB | CF=1 | JC, JNAE | Jcc canonique source/binaire ; alias JC/JNAE vérifiés en octets et désassemblage par `tests/mnemonic-aliases-8086.cjs` |
+| JC | CF=1 | JB, JNAE | Alias vérifié : même opcode court 72h et désassemblage canonique JB (`tests/mnemonic-aliases-8086.cjs`) |
+| JNAE | CF=1 | JB, JC | Alias vérifié : même opcode court 72h et désassemblage canonique JB (`tests/mnemonic-aliases-8086.cjs`) |
+| JAE | CF=0 | JNB, JNC | Jcc canonique source/binaire ; alias JNB/JNC vérifiés en octets et désassemblage (`tests/mnemonic-aliases-8086.cjs`) |
+| JNB | CF=0 | JAE, JNC | Alias vérifié : même opcode court 73h et désassemblage canonique JAE (`tests/mnemonic-aliases-8086.cjs`) |
+| JNC | CF=0 | JAE, JNB | Alias vérifié : même opcode court 73h et désassemblage canonique JAE (`tests/mnemonic-aliases-8086.cjs`) |
+| JZ | ZF=1 | JE | Alias vérifié : même opcode court 74h et désassemblage canonique JE (`tests/mnemonic-aliases-8086.cjs`) |
+| JE | ZF=1 | JZ | Jcc canonique source/binaire ; alias JZ vérifié en octets et désassemblage (`tests/mnemonic-aliases-8086.cjs`) |
+| JNZ | ZF=0 | JNE | Alias vérifié : même opcode court 75h et désassemblage canonique JNE (`tests/mnemonic-aliases-8086.cjs`) |
+| JNE | ZF=0 | JNZ | Jcc canonique source/binaire ; alias JNZ vérifié en octets et désassemblage (`tests/mnemonic-aliases-8086.cjs`) |
+| JBE | CF=1 ou ZF=1 | JNA | Jcc canonique source/binaire ; alias JNA vérifié en octets et désassemblage (`tests/mnemonic-aliases-8086.cjs`) |
+| JNA | CF=1 ou ZF=1 | JBE | Alias vérifié : même opcode court 76h et désassemblage canonique JBE (`tests/mnemonic-aliases-8086.cjs`) |
+| JA | CF=0 et ZF=0 | JNBE | Jcc canonique source/binaire ; alias JNBE vérifié en octets et désassemblage (`tests/mnemonic-aliases-8086.cjs`) |
+| JNBE | CF=0 et ZF=0 | JA | Alias vérifié : même opcode court 77h et désassemblage canonique JA (`tests/mnemonic-aliases-8086.cjs`) |
+| JS | SF=1 | — | Condition canonique vérifiée dans `tests/relative-branches.cjs` (source/binaire) |
+| JNS | SF=0 | — | Condition canonique vérifiée dans `tests/relative-branches.cjs` (source/binaire) |
+| JP | PF=1 | JPE | Jcc canonique source/binaire ; alias JPE vérifié en octets et désassemblage (`tests/mnemonic-aliases-8086.cjs`) |
+| JPE | PF=1 | JP | Alias vérifié : même opcode court 7Ah et désassemblage canonique JP (`tests/mnemonic-aliases-8086.cjs`) |
+| JNP | PF=0 | JPO | Jcc canonique source/binaire ; alias JPO vérifié en octets et désassemblage (`tests/mnemonic-aliases-8086.cjs`) |
+| JPO | PF=0 | JNP | Alias vérifié : même opcode court 7Bh et désassemblage canonique JNP (`tests/mnemonic-aliases-8086.cjs`) |
+| JL | SF≠OF | JNGE | Jcc canonique source/binaire ; alias JNGE vérifié en octets et désassemblage (`tests/mnemonic-aliases-8086.cjs`) |
+| JNGE | SF≠OF | JL | Alias vérifié : même opcode court 7Ch et désassemblage canonique JL (`tests/mnemonic-aliases-8086.cjs`) |
+| JGE | SF=OF | JNL | Jcc canonique source/binaire ; alias JNL vérifié en octets et désassemblage (`tests/mnemonic-aliases-8086.cjs`) |
+| JNL | SF=OF | JGE | Alias vérifié : même opcode court 7Dh et désassemblage canonique JGE (`tests/mnemonic-aliases-8086.cjs`) |
+| JLE | ZF=1 ou SF≠OF | JNG | Jcc canonique source/binaire ; alias JNG vérifié en octets et désassemblage (`tests/mnemonic-aliases-8086.cjs`) |
+| JNG | ZF=1 ou SF≠OF | JLE | Alias vérifié : même opcode court 7Eh et désassemblage canonique JLE (`tests/mnemonic-aliases-8086.cjs`) |
+| JG | ZF=0 et SF=OF | JNLE | Jcc canonique source/binaire ; alias JNLE vérifié en octets et désassemblage (`tests/mnemonic-aliases-8086.cjs`) |
+| JNLE | ZF=0 et SF=OF | JG | Alias vérifié : même opcode court 7Fh et désassemblage canonique JG (`tests/mnemonic-aliases-8086.cjs`) |
 
 ## 6. Pile, registres FLAGS et indicateurs
 
@@ -154,7 +154,7 @@ Chaque graphie ci-dessous est conservée comme entrée autonome. Les synonymes n
 | HLT | Arrêt du processeur jusqu'à événement de réveil | — | F4h ; arrêt effectif avant l'instruction suivante, désassemblage |
 | WAIT | Attente de synchronisation avec le coprocesseur | FWAIT (synonyme de syntaxe à documenter séparément selon l'assembleur) | 6 719 assertions globales WAIT/ESC ; WAIT sans effet logiciel, FPU non simulée |
 | ESC | Transfert/échappement vers coprocesseur | — | 6 719 assertions globales WAIT/ESC ; 64 codes, 2 048 ModR/M, FPU non simulée |
-| LOCK | Préfixe de verrouillage de bus, pas une instruction autonome | — | À auditer |
+| LOCK | Préfixe de verrouillage de bus, pas une instruction autonome | — | `tests/lock-prefix-8086.cjs` : encodage F0h, désassemblage et exécution source/binaire ; signal et atomicité physiques hors modèle |
 
 ## 8. Préfixes de répétition
 
@@ -162,11 +162,11 @@ Les préfixes REP sont des octets d'instruction qui modifient le comportement de
 
 | Mnémotechnique | Sens / condition | Alias | Contrôle |
 |---|---|---|---|
-| REP | Répétition selon CX | — | À auditer |
-| REPE | Répéter tant que égalité (ZF=1) | REPZ | À auditer |
-| REPZ | Synonyme de REPE | REPE | À auditer |
-| REPNE | Répéter tant que non-égalité (ZF=0) | REPNZ | À auditer |
-| REPNZ | Synonyme de REPNE | REPNE | À auditer |
+| REP | Répétition selon CX | — | `tests/string-instructions-8086.cjs` et `tests/lock-prefix-8086.cjs` : répétition et exécution source/binaire |
+| REPE | Répéter tant que égalité (ZF=1) | REPZ | `tests/string-instructions-8086.cjs` : arrêt conditionnel sur ZF et compteur CX |
+| REPZ | Synonyme de REPE | REPE | `tests/mnemonic-aliases-8086.cjs` : encodage identique et sémantique source/binaire comparée à REPE |
+| REPNE | Répéter tant que non-égalité (ZF=0) | REPNZ | `tests/string-instructions-8086.cjs` : arrêt conditionnel sur ZF et compteur CX |
+| REPNZ | Synonyme de REPNE | REPNE | `tests/mnemonic-aliases-8086.cjs` : encodage identique et sémantique source/binaire comparée à REPNE |
 
 ## 9. Éléments séparés de l'inventaire matériel
 
