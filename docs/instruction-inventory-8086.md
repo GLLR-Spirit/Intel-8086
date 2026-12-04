@@ -98,14 +98,14 @@ Chaque graphie ci-dessous est conservée comme entrée autonome. Les synonymes n
 | JO | OF=1 | — |Alias Jcc : opcode identique et désassemblage canonique vérifiés par mnemonic-aliases-8086.cjs |
 | JNO | OF=0 | — |Alias Jcc : opcode identique et désassemblage canonique vérifiés par mnemonic-aliases-8086.cjs |
 | JB | CF=1 | JC, JNAE |Alias Jcc : opcode identique et désassemblage canonique vérifiés par mnemonic-aliases-8086.cjs |
-| JC | CF=1 | JB, JNAE |Alias Jcc : opcode identique et désassemblage canonique vérifiés par mnemonic-aliases-8086.cjs |
-| JNAE | CF=1 | JB, JC |Alias Jcc : opcode identique et désassemblage canonique vérifiés par mnemonic-aliases-8086.cjs |
+| JC | CF=1 | JB, JNAE | Tests `mnemonic-aliases-8086.cjs` : opcode identique et désassemblage canonique vérifiés |
+| JNAE | CF=1 | JB, JC | Tests `mnemonic-aliases-8086.cjs` : opcode identique et désassemblage canonique vérifiés |
 | JAE | CF=0 | JNB, JNC |Alias Jcc : opcode identique et désassemblage canonique vérifiés par mnemonic-aliases-8086.cjs |
-| JNB | CF=0 | JAE, JNC |Alias Jcc : opcode identique et désassemblage canonique vérifiés par mnemonic-aliases-8086.cjs |
-| JNC | CF=0 | JAE, JNB |Alias Jcc : opcode identique et désassemblage canonique vérifiés par mnemonic-aliases-8086.cjs |
-| JZ | ZF=1 | JE |Alias Jcc : opcode identique et désassemblage canonique vérifiés par mnemonic-aliases-8086.cjs |
+| JNB | CF=0 | JAE, JNC | Tests `mnemonic-aliases-8086.cjs` : opcode identique et désassemblage canonique vérifiés |
+| JNC | CF=0 | JAE, JNB | Tests `mnemonic-aliases-8086.cjs` : opcode identique et désassemblage canonique vérifiés |
+| JZ | ZF=1 | JE | Tests `mnemonic-aliases-8086.cjs` : opcode identique et désassemblage canonique vérifiés |
 | JE | ZF=1 | JZ |Alias Jcc : opcode identique et désassemblage canonique vérifiés par mnemonic-aliases-8086.cjs |
-| JNZ | ZF=0 | JNE |Alias Jcc : opcode identique et désassemblage canonique vérifiés par mnemonic-aliases-8086.cjs |
+| JNZ | ZF=0 | JNE | Tests `mnemonic-aliases-8086.cjs` : opcode identique et désassemblage canonique vérifiés |
 | JNE | ZF=0 | JNZ |Alias Jcc : opcode identique et désassemblage canonique vérifiés par mnemonic-aliases-8086.cjs |
 | JBE | CF=1 ou ZF=1 | JNA | À auditer |
 | JNA | CF=1 ou ZF=1 | JBE | Tests `mnemonic-aliases-8086.cjs` : opcode identique et désassemblage canonique vérifiés |
