@@ -141,7 +141,7 @@ Les statuts ont été confrontés aux éléments suivants de `index.html` : `spe
 
 Les familles suivantes disposent maintenant de contrôles ciblés source et/ou binaire, détaillés dans les rapports et tests cités plus loin :
 - CMP, TEST, AND, OR et XOR : résultats et FLAGS définis vérifiés ; AF reste exclu lorsqu'il est indéfini.
-- JMP, CALL et RET : les formes directes et indirectes near/far sont testées. Le chemin source construit une correspondance entre indices d'instructions et offsets octet pour un programme chargé dans un seul segment de code ; le moteur binaire lit les octets à partir du CS:IP physique. Le chemin source ne charge pas un second segment de code arbitraire : les transferts far vers du code externe restent donc **Partiels** dans la matrice simulateur.
+- JMP, CALL et RET : les formes directes et indirectes near/far sont testées. Le moteur source accepte désormais des images de code supplémentaires via `executeAll(source, { segments: [...] })` ; `tests/source-multi-segment-8086.cjs` compare 34 scénarios de transferts far, segments distincts, appels imbriqués, retours et frontières CS:IP avec le moteur binaire. La couverture reste **Partielle** au sens global : cette validation ne couvre pas toutes les formes/états du 8086 et ne simule ni BIU, ni cycles, ni signaux physiques.
 - Les 16 conditions Jcc, LOOP, LOOPE, LOOPNE et JCXZ : conditions, compte CX, FLAGS et chemins source/binaire testés.
 - MOVS, CMPS, STOS, LODS et SCAS en byte/word : registres, mémoire, segments, REP, DF et frontières d'offset testés.
 - MUL, IMUL, DIV et IDIV : formes mémoire, segments et interactions de préfixes testés.
@@ -273,7 +273,7 @@ Le laboratoire prend maintenant en charge :
 
 La suite dédiée comporte **304 vecteurs**. Le workflow CI [45482367409](https://github.com/GLLR-Spirit/Intel-8086/actions/runs/45482367409) a réussi sur le commit `04f7ee9c918f42cb7c25d8124ecf983ff0e9bcc4` : **8 549 vérifications réussies, 0 échec** au total.
 
-Note historique, remplacée par les validations du 26 novembre 2026 : le chemin source expose désormais IP comme offset octet grâce à une correspondance entre instructions assemblées et adresses. RET/RETF acceptent les ajustements immédiats impairs et les appliquent en octets après le dépilement du cadre de retour ; les chemins source et binaire sont testés. La limite restante est l'absence de chargement/fetch source de code arbitraire dans un second segment CS ; le moteur binaire dynamique, lui, utilise la mémoire physique CS:IP.
+Note historique : le chemin source expose IP comme offset octet grâce à une correspondance entre instructions assemblées et adresses. RET/RETF acceptent les ajustements immédiats impairs et les appliquent en octets après le dépilement du cadre de retour ; les chemins source et binaire sont testés. La limitation concernant l'absence de code source dans un second segment CS a été levée depuis par `tests/source-multi-segment-8086.cjs` (34 scénarios, exécutés dans le workflow CI).
 
 
 ## Mise à jour — branchements relatifs (24 novembre 2026)
@@ -295,7 +295,7 @@ Le mode d'exécution est indiqué dans `state.execution.mode` : `binary-offset` 
 
 Nouvelle suite : [`byte-offset-execution.cjs`](../tests/byte-offset-execution.cjs), qui couvre les offsets, les branchements, CALL/RET et le rebouclage d'un segment complet de 64 Kio. Les tests de pile existants ont été adaptés pour utiliser des offsets binaires réels comme cibles des transferts indirects.
 
-Limites : il ne s'agit pas encore d'un chargeur de binaire externe ni d'un émulateur complet. Les transferts FAR ne chargent pas des images de code distinctes par segment CS ; les offsets sont résolus dans l'image source courante. Les transferts indirects doivent viser une frontière d'instruction connue.
+Limites historiques de cette étape : il ne s'agissait pas encore d'un chargeur de binaire externe. Depuis, le moteur source prend en charge plusieurs images de code CS via l'option `segments`, et le moteur binaire dynamique effectue le fetch depuis CS:IP en mémoire. Cela ne constitue toujours pas un émulateur matériel complet : BIU, prélecture, cycles de bus et signaux électriques restent hors modèle.
 
 ## Mise à jour — chargeur et exécution initiale d'un flux binaire (24 novembre 2026)
 
@@ -776,7 +776,7 @@ Ces résultats ferment les contrôles ciblés de ces chapitres, mais ne remplace
 Les lignes suivantes ont été actualisées à partir des tests exécutés sur `main` :
 
 - **CMP, AND, OR, XOR, TEST** : encodage/désassemblage des formes testées et contrôles sémantiques indépendants ; TEST vérifie les tailles byte/word et les opérandes registre/mémoire.
-- **JMP, CALL, RET** : les formes directes et indirectes near/far sont testées ; le simulateur reste marqué Partiel à cause de la distinction entre IP logique source et offsets octet du moteur binaire.
+- **JMP, CALL, RET** : les formes directes et indirectes near/far disposent de tests source/binaire ; les scénarios multi-segments sont couverts séparément par `source-multi-segment-8086.cjs`. Le statut global reste Partiel, car il ne représente pas une validation exhaustive de toutes les formes et du comportement matériel.
 - **16 Jcc et les quatre boucles** : encodeur, décodeur et sémantique source/binaire vérifiés.
 - **Les dix instructions de chaîne** : opcodes byte/word, encodage, désassemblage et scénarios source/binaire vérifiés.
 
@@ -952,3 +952,10 @@ La ligne MOV passe à Oui pour le simulateur, l'assembleur, le désassembleur et
 ## 25. Vérification de la couverture assembleur — ADD / ADC / SUB / SBB
 
 Les 5 120 formes directionnelles, 480 formes immédiates et dix variantes accumulateur sont assemblées à partir de sources distinctes, puis comparées à leurs octets attendus. Les formes 80h/81h/83h et les extensions de groupe sont également contrôlées par les tests ModR/M. Les quatre lignes passent donc à **Oui** dans la colonne Assembleur.
+
+
+## Mise à jour — exécution source multi-segment CS:IP
+
+Le moteur source prend en charge plusieurs images de code chargées dans des segments CS distincts avec `executeAll(source, { segments: [{ cs, ip, source }] })`. La suite `tests/source-multi-segment-8086.cjs` couvre 34 scénarios, notamment JMP FAR et CALL FAR directs/indirects, RETF, transferts imbriqués sur trois segments, overrides mémoire, IP initial non nul, rebouclage d'IP et rebouclage d'adresse physique 20 bits. Les cas source sont comparés au moteur binaire sur les registres, FLAGS, pile et résultats observables.
+
+Cette extension corrige les anciennes notes affirmant que le chemin source ne pouvait pas charger de second segment CS. Elle n'élève pas le statut global de JMP/CALL/RET à « complet » : les formes non exhaustivement recensées, les comportements matériels, les cycles, la BIU et les signaux de bus restent hors de cette validation.
