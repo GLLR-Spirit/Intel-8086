@@ -85,9 +85,9 @@ Cet inventaire est indépendant des 64 entrées documentaires de l'interface. Il
 | JCXZ | Saut si CX vaut zéro | — | Test source/binaire ; CX préservé et cible rel8 vérifiés |
 | LOOP | Boucle avec décrémentation de CX | — | Test source/binaire ; CX, FLAGS et cible rel8 vérifiés |
 | LOOPE | Boucle si égalité / ZF=1 | LOOPZ | Test source/binaire ; CX, ZF, FLAGS et cible rel8 vérifiés |
-| LOOPZ | Synonyme de LOOPE | LOOPE |Alias Jcc : opcode identique et désassemblage canonique vérifiés par mnemonic-aliases-8086.cjs |
+| LOOPZ | Synonyme de LOOPE | LOOPE | Opcode E1h identique vérifié par `mnemonic-aliases-8086.cjs` ; sémantique de LOOPE testée dans `relative-branches.cjs` |
 | LOOPNE | Boucle si non-égalité / ZF=0 | LOOPNZ | Test source/binaire ; CX, ZF, FLAGS et cible rel8 vérifiés |
-| LOOPNZ | Synonyme de LOOPNE | LOOPNE |Alias Jcc : opcode identique et désassemblage canonique vérifiés par mnemonic-aliases-8086.cjs |
+| LOOPNZ | Synonyme de LOOPNE | LOOPNE | Opcode E0h identique vérifié par `mnemonic-aliases-8086.cjs` ; sémantique de LOOPNE testée dans `relative-branches.cjs` |
 
 ## 5. Sauts conditionnels (conditions et synonymes)
 
@@ -108,23 +108,23 @@ Chaque graphie ci-dessous est conservée comme entrée autonome. Les synonymes n
 | JNZ | ZF=0 | JNE |Alias Jcc : opcode identique et désassemblage canonique vérifiés par mnemonic-aliases-8086.cjs |
 | JNE | ZF=0 | JNZ |Alias Jcc : opcode identique et désassemblage canonique vérifiés par mnemonic-aliases-8086.cjs |
 | JBE | CF=1 ou ZF=1 | JNA | À auditer |
-| JNA | CF=1 ou ZF=1 | JBE | À auditer |
+| JNA | CF=1 ou ZF=1 | JBE | Tests `mnemonic-aliases-8086.cjs` : opcode identique et désassemblage canonique vérifiés |
 | JA | CF=0 et ZF=0 | JNBE | À auditer |
-| JNBE | CF=0 et ZF=0 | JA | À auditer |
+| JNBE | CF=0 et ZF=0 | JA | Tests `mnemonic-aliases-8086.cjs` : opcode identique et désassemblage canonique vérifiés |
 | JS | SF=1 | — | À auditer |
 | JNS | SF=0 | — | À auditer |
 | JP | PF=1 | JPE | À auditer |
-| JPE | PF=1 | JP | À auditer |
+| JPE | PF=1 | JP | Tests `mnemonic-aliases-8086.cjs` : opcode identique et désassemblage canonique vérifiés |
 | JNP | PF=0 | JPO | À auditer |
-| JPO | PF=0 | JNP | À auditer |
+| JPO | PF=0 | JNP | Tests `mnemonic-aliases-8086.cjs` : opcode identique et désassemblage canonique vérifiés |
 | JL | SF≠OF | JNGE | À auditer |
-| JNGE | SF≠OF | JL | À auditer |
+| JNGE | SF≠OF | JL | Tests `mnemonic-aliases-8086.cjs` : opcode identique et désassemblage canonique vérifiés |
 | JGE | SF=OF | JNL | À auditer |
-| JNL | SF=OF | JGE | À auditer |
+| JNL | SF=OF | JGE | Tests `mnemonic-aliases-8086.cjs` : opcode identique et désassemblage canonique vérifiés |
 | JLE | ZF=1 ou SF≠OF | JNG | À auditer |
-| JNG | ZF=1 ou SF≠OF | JLE | À auditer |
+| JNG | ZF=1 ou SF≠OF | JLE | Tests `mnemonic-aliases-8086.cjs` : opcode identique et désassemblage canonique vérifiés |
 | JG | ZF=0 et SF=OF | JNLE | À auditer |
-| JNLE | ZF=0 et SF=OF | JG | À auditer |
+| JNLE | ZF=0 et SF=OF | JG | Tests `mnemonic-aliases-8086.cjs` : opcode identique et désassemblage canonique vérifiés |
 
 ## 6. Pile, registres FLAGS et indicateurs
 
