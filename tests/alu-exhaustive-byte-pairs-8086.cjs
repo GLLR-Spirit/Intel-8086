@@ -60,6 +60,29 @@ function reference(a, b, op, carryIn) {
     OF: signedRaw < -128 || signedRaw > 127 ? 1 : 0
   };
 }
+// Second, structurally independent oracle based on bitwise 8086 flag
+// equations. It does not reuse signed-range overflow or raw borrow tests.
+function bitwiseReference(a, b, op, carryIn, bits = 8) {
+  const mask = (1 << bits) - 1;
+  const sign = 1 << (bits - 1);
+  const add = op === "ADD" || op === "ADC";
+  const cin = op === "ADC" || op === "SBB" ? carryIn : 0;
+  const result = (add ? a + b + cin : a - b - cin) & mask;
+  const overflow = add
+    ? ((~(a ^ b) & (a ^ result) & sign) !== 0)
+    : (((a ^ b) & (a ^ result) & sign) !== 0);
+  return {
+    result,
+    CF: add ? (a + b + cin > mask ? 1 : 0) : (a < b + cin ? 1 : 0),
+    PF: parity8(result),
+    AF: add
+      ? (((a & 0x0F) + (b & 0x0F) + cin) > 0x0F ? 1 : 0)
+      : ((a & 0x0F) < ((b & 0x0F) + cin) ? 1 : 0),
+    ZF: result === 0 ? 1 : 0,
+    SF: (result & sign) !== 0 ? 1 : 0,
+    OF: overflow ? 1 : 0
+  };
+}
 function physical(segment, offset) {
   return (((segment & 0xFFFF) << 4) + (offset & 0xFFFF)) & 0xFFFFF;
 }
@@ -148,20 +171,16 @@ for (let a = 0; a < 256; a++) {
   for (let b = 0; b < 256; b++) {
     for (const op of ["ADD", "SUB", "CMP"]) {
       const expected = reference(a, b, op, 0);
-      assert.ok(expected.result >= 0 && expected.result <= 0xFF);
-      assert.equal(expected.ZF, expected.result === 0 ? 1 : 0);
-      assert.equal(expected.SF, (expected.result >> 7) & 1);
-      assert.equal(expected.PF, parity8(expected.result));
-      oracleAssertions += 4;
+      assert.deepEqual(expected, bitwiseReference(a, b, op, 0),
+        op + " independent flag equations a=" + a + " b=" + b);
+      oracleAssertions += 7;
     }
     for (const carryIn of [0, 1]) {
       for (const op of ["ADC", "SBB"]) {
         const expected = reference(a, b, op, carryIn);
-        assert.ok(expected.result >= 0 && expected.result <= 0xFF);
-        assert.equal(expected.ZF, expected.result === 0 ? 1 : 0);
-        assert.equal(expected.SF, (expected.result >> 7) & 1);
-        assert.equal(expected.PF, parity8(expected.result));
-        oracleAssertions += 4;
+        assert.deepEqual(expected, bitwiseReference(a, b, op, carryIn),
+          op + " independent flag equations a=" + a + " b=" + b + " CF=" + carryIn);
+        oracleAssertions += 7;
       }
     }
   }
