@@ -230,17 +230,25 @@ Les formes ci-dessous sont les formes architecturales de référence à suivre. 
 - Pour MUL/IMUL/DIV/IDIV, la taille de l'opérande explicite détermine le registre implicite, la largeur du résultat et les destinations quotient/reste.
 - Les FLAGS indéfinis ne doivent pas être comparés à une valeur fixe dans les oracles indépendants.
 
-## 13. Familles restantes à décomposer
+## 13. État des familles et travaux de réconciliation restants
 
-Les groupes suivants sont recensés, mais leur décompte forme-par-forme reste à faire avant tout score :
+**Note de cohérence documentaire (4 décembre 2026).** La liste initiale ci-dessous était un backlog de première passe. Elle est désormais partiellement supersédée par les sections 14 à 16.28 et par les suites CI dédiées ; elle ne doit plus être lue comme une affirmation que toutes ces familles sont encore sans tests.
 
-- Transferts et pile : PUSH/POP, PUSHF/POPF, MOV segment, LEA, LDS/LES, XCHG, XLAT, LAHF/SAHF.
-- Chaînes : MOVS, CMPS, STOS, LODS, SCAS en octet/mot, DF et combinaisons REP/REPE/REPNE.
-- Entrées/sorties : IN/OUT avec port immédiat ou DX, octet ou mot.
-- Interruptions et contrôle : INT imm8, INT3, INTO, IRET, HLT, WAIT, ESC, NOP, CLI/STI et instructions CLC/STC/CMC/CLD/STD.
-- Préfixes : F0, F2, F3 et overrides 26/2E/36/3E, seuls et combinés, y compris ordre, répétitions et flux tronqués.
+Les familles suivantes disposent maintenant de preuves ciblées documentées dans les sections ultérieures :
+- transferts et pile : MOV segment, PUSH/POP/PUSHF/POPF, LEA, LDS/LES, XCHG, XLAT, LAHF/SAHF ;
+- chaînes : dix instructions de chaîne, avec contrôles byte/word et interactions REP ;
+- E/S : huit formes IN/OUT sur la carte de ports logicielle ;
+- interruptions et contrôle : INT, INT3, INTO, IRET, HLT, WAIT, ESC, NOP et instructions de contrôle FLAGS ;
+- préfixes : interactions ciblées LOCK/REP et overrides de segment sur plusieurs familles.
 
-La phase 2 demeure ouverte : aucune somme de mnémoniques ou de suites exécutées n'est convertie en pourcentage global tant que ces familles ne sont pas décomposées en formes vérifiables.
+**Ce qui reste ouvert n'est pas l'absence générale de tests**, mais la réconciliation exhaustive et non redondante de chaque forme :
+1. construire un index unique reliant chacune des 93 entrées canoniques à ses formes Intel exactes, restrictions, encodeur, décodeur, exécution et tests ;
+2. vérifier chaque forme contre la référence primaire, en séparant opcode, extension ModR/M, taille, direction, mode d'adressage et octets additionnels ;
+3. achever la matrice transversale des préfixes (F0/F2/F3 et overrides 26/2E/36/3E), notamment ordre, répétitions, combinaisons autorisées/interdites et flux tronqués ;
+4. marquer les limites propres au modèle logiciel : LOCK sans atomicité du bus, WAIT/ESC sans protocole 8087, E/S simulées et interruptions matérielles non modélisées ;
+5. ne calculer aucun pourcentage global avant d'avoir défini le dénominateur exact des formes et vérifié l'absence de doublons entre alias, préfixes et formes canoniques.
+
+La phase de réconciliation reste donc ouverte. Les validations ciblées décrites plus loin ne sont ni une certification matérielle ni une preuve que toutes les formes des 93 entrées sont couvertes.
 
 
 ---
@@ -903,3 +911,33 @@ Les suites `modrm-matrix`, `group-opcodes` et `operand-constraints` complètent 
 ### 16.28 ADD / ADC / SUB / SBB — validation assembleur
 
 Les 5 120 formes directionnelles, 480 formes immédiates et dix variantes accumulateur sont vérifiées contre leurs octets attendus ; les extensions de groupe et champs ModR/M sont couvertes par `alu-forms-8086.cjs` et `modrm-matrix.cjs`. Statut assembleur : Oui pour les quatre instructions.
+
+
+
+### 16.30 Sauts conditionnels Jcc et synonymes — rapprochement encodage / sémantique (4 décembre 2026)
+
+Deux suites indépendantes sont rapprochées ici :
+- `tests/relative-branches.cjs` : les 16 conditions canoniques JO/JNO/JB/JAE/JE/JNE/JBE/JA/JS/JNS/JP/JNP/JL/JGE/JLE/JG sont associées à leurs opcodes 70h–7Fh, assemblées et désassemblées ; huit couples d'opérandes alimentent un oracle arithmétique de CMP, puis les 16 prédicats sont vérifiés en exécution source et binaire. La suite vérifie aussi les cibles rel8, les offsets, et le rejet de flux tronqués.
+- `tests/mnemonic-aliases-8086.cjs` : les 14 graphies synonymes JC, JNAE, JNB, JNC, JZ, JNZ, JNA, JNBE, JPE, JPO, JNGE, JNL, JNG et JNLE sont comparées à leur forme canonique ; chaque alias doit produire le même opcode et le désassembleur restitue la graphie canonique.
+
+**Résultat de couverture lexical/encodage :** 16 conditions canoniques rapprochées de 70h–7Fh et 14 alias reliés à ces conditions. Les tests établissent le comportement des 16 prédicats sur les huit couples définis dans la suite ; ils ne constituent pas une exploration exhaustive de tous les états possibles des six FLAGS.
+
+**Limite documentaire :** la validation de l'acceptation par l'assembleur et de la normalisation du désassembleur ne prouve pas que chaque alias est une graphie historique officiellement documentée par Intel ASM86. Le statut historique des synonymes doit rester distinct du support logiciel observé.
+
+**Statut :** couverture logicielle ciblée pour les 16 conditions canoniques et 14 alias. Aucun décompte global des formes du processeur n'est recalculé.
+
+
+### 16.29 Exécution source multi-segment — transferts far et cohérence CS:IP (4 décembre 2026)
+
+La suite `tests/source-multi-segment-8086.cjs` est exécutée dans le workflow CI [47397106347](https://github.com/GLLR-Spirit/Intel-8086/actions/runs/47397106347), associé au correctif documentaire PR #38. Le workflow a terminé avec succès : les trois jobs `Certification intégrale EX01–EX48`, `simulator-smoke-tests` et `course-browser-audit` sont réussis.
+
+La suite couvre **34 scénarios** d'exécution source multi-segment, dont :
+- chargement de plusieurs images de code avec leurs couples CS:IP ;
+- transferts far directs et indirects, appels imbriqués et retour RETF ;
+- frontières CS:IP, démarrage avec IP non nul et bouclage de IP ;
+- overrides de segment et bouclage de l'adresse physique sur 20 bits ;
+- comparaison des états source et binaire pour les cas explicitement prévus par la suite.
+
+Cette preuve corrige l'ancienne description selon laquelle le moteur source ne pouvait pas charger de code dans un autre segment CS. Elle établit une capacité logicielle du moteur source et une cohérence sur les scénarios testés ; elle ne prouve ni l'exhaustivité de toutes les combinaisons de transferts far, ni l'équivalence du séquencement matériel, du bus ou des cycles du 8086.
+
+**Statut de couverture :** preuve ciblée ajoutée pour l'exécution source multi-segment. Aucun nombre global de formes n'est recalculé et aucun pourcentage de couverture des 93 mnémoniques n'est déduit de cette suite.
