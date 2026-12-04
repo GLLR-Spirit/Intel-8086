@@ -154,19 +154,30 @@ for (const spec of secondTenMethodCases) {
     spec.title + " must reject a result-only bypass that omits the required method");
 }
 
-// EX20 accepts the opposite branch layout when it still uses a signed condition.
+// EX20 accepts the logically equivalent inverse branch: JGE skips the
+// less-than path, while the reference implementation uses JL to enter it.
 const signedAlternative = api.executeAll([
-  "MOV AL, 7Fh", "MOV BL, 80h", "CMP AL, BL", "JLE NOT_GREATER",
-  "MOV DX, 1", "HLT", "NOT_GREATER:", "MOV DX, 0", "HLT"
+  "MOV AL, 0FCh", "MOV BL, 2", "CMP AL, BL", "JGE NOT_LESS",
+  "MOV DX, 1", "JMP FIN", "NOT_LESS:", "MOV DX, 0", "FIN:", "HLT"
 ].join("\n"));
 const signedAlternativeExercise = exerciseByTitle("Raisonnement : comparaison signée");
-assert.ok(!signedAlternative.error, "EX20 signed JLE alternative must execute");
+assert.ok(!signedAlternative.error, "EX20 signed JGE alternative must execute");
 assert.equal(signedAlternativeExercise.exercise[3](signedAlternative), true,
-  "EX20 signed JLE alternative must preserve the result");
+  "EX20 signed JGE alternative must preserve the result");
 assert.equal(api.exerciseMethodSatisfied(signedAlternativeExercise.index, signedAlternative), true,
-  "EX20 must accept an equivalent signed JLE implementation");
+  "EX20 must accept the logically equivalent inverse JGE implementation");
 
-console.log("Exercise method batch 2 PASS: 10/10 reference methods accepted; 10/10 result-only bypasses rejected; EX20 signed JLE alternative accepted.");
+const wrongSignedAlternative = api.executeAll([
+  "MOV AL, 0FCh", "MOV BL, 2", "CMP AL, BL", "JLE INFERIEUR",
+  "MOV DX, 0", "JMP FIN", "INFERIEUR:", "MOV DX, 1", "FIN:", "HLT"
+].join("\n"));
+assert.ok(!wrongSignedAlternative.error, "EX20 wrong signed-branch fixture must execute");
+assert.equal(signedAlternativeExercise.exercise[3](wrongSignedAlternative), true,
+  "EX20 wrong signed-branch fixture must preserve this vector's result");
+assert.equal(api.exerciseMethodSatisfied(signedAlternativeExercise.index, wrongSignedAlternative), false,
+  "EX20 must reject JLE because the exercise asks for strict less-than");
+
+console.log("Exercise method batch 2 PASS: 10/10 reference methods accepted; 10/10 result-only bypasses rejected; EX20 inverse JGE accepted and JLE rejected.");
 
 // Lot 3 — contrôles indépendants des méthodes obligatoires EX21–EX30.
 const thirdTenMethodCases = [
