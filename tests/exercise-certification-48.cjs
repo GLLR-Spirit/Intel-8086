@@ -132,7 +132,7 @@ const branchScenarios = [
   {index:3, replace:["MOV BX, 15","MOV BX, 14"], register:"CX", expected:0, label:"EX04 unequal comparison path"},
   {index:13, replace:["MOV AL, 0FCh","MOV AL, 4"], register:"CX", expected:0, label:"EX14 signed branch not-taken path"},
   {index:18, replace:["MOV AX, 8","MOV AX, 2"], register:"DX", expected:0, label:"EX19 less-or-equal path"},
-  {index:19, replace:["MOV AL, 0FCh","MOV AL, 4"], register:"DX", expected:0, label:"EX20 signed comparison false path"},
+  {index:19, replace:["MOV AL, 7Fh","MOV AL, 80h"], register:"DX", expected:0, label:"EX20 signed comparison false path"},
   {index:20, replace:["MOV AX, 17","MOV AX, 30"], register:"DX", expected:30, label:"EX21 maximum left operand path"}
 ];
 for(const scenario of branchScenarios){
