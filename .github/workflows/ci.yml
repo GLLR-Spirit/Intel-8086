@@ -93,8 +93,8 @@ jobs:
         run: node tests/modrm-matrix.cjs
       - name: Run independent ALU operand-form matrix
         run: node tests/alu-forms-8086.cjs
-      - name: Run exhaustive 8-bit ALU operand-pair audit
-        run: node --expose-gc tests/alu-exhaustive-byte-pairs-8086.cjs
+      - name: Run exhaustive 8-bit ALU oracle and representative simulator differential audit
+        run: node tests/alu-exhaustive-byte-pairs-8086.cjs
       - name: Run ALU segment and repeat prefix interactions
         run: node tests/alu-prefix-interactions-8086.cjs
       - name: Run all-opcode and ModR/M structural sweeps
