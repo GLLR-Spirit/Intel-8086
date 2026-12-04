@@ -21,97 +21,97 @@
     {
       "id": "C16-F-Q1",
       "result": "passed",
-      "finding": "Répète C16-L1-Q1 sur le registre implicite CX."
+      "finding": "Identifie CX comme compteur implicite de LOOP."
     },
     {
       "id": "C16-F-Q10",
       "result": "passed",
-      "finding": "Le test préalable de CX=0 évite le sous-dépassement initial de LOOP."
+      "finding": "Identifie le test préalable de CX=0 qui évite le décrémentement initial de 0000h vers FFFFh."
     },
     {
       "id": "C16-F-Q2",
       "result": "passed",
-      "finding": "LOOP branche lorsque CX reste non nul après décrémentation."
+      "finding": "Vérifie la condition de LOOP après décrémentation : le branchement est pris si CX reste non nul."
     },
     {
       "id": "C16-F-Q3",
       "result": "passed",
-      "finding": "La condition LOOPE combine CX non nul et ZF=1."
+      "finding": "Vérifie la conjonction CX non nul et ZF=1 exigée par LOOPE."
     },
     {
       "id": "C16-F-Q4",
       "result": "passed",
-      "finding": "La condition LOOPNE combine CX non nul et ZF=0."
+      "finding": "Vérifie la conjonction CX non nul et ZF=0 exigée par LOOPNE."
     },
     {
       "id": "C16-F-Q5",
       "result": "passed",
-      "finding": "JCXZ teste CX=0 sans le modifier."
+      "finding": "Identifie JCXZ comme test de CX nul sans décrémentation."
     },
     {
       "id": "C16-F-Q6",
       "result": "passed",
-      "finding": "Le déplacement relatif signé sur 8 bits couvre −128 à +127."
+      "finding": "Reconnaît la plage −128 à +127 du déplacement relatif signé sur 8 bits."
     },
     {
       "id": "C16-F-Q7",
       "result": "passed",
-      "finding": "LOOP préserve FLAGS."
+      "finding": "Vérifie que LOOP préserve les indicateurs FLAGS."
     },
     {
       "id": "C16-F-Q8",
       "result": "corrected",
-      "finding": "La répétition conceptuelle a été supprimée par une question distincte ; banque runtime, clé sémantique et oracle alignés."
+      "finding": "Identifie CMP et TEST comme instructions pouvant établir ZF avant que LOOPE le lise."
     },
     {
       "id": "C16-F-Q9",
       "result": "passed",
-      "finding": "JCXZ utilise un déplacement relatif court signé sur 8 bits."
+      "finding": "Identifie le déplacement relatif court signé sur 8 bits utilisé par JCXZ."
     },
     {
       "id": "C16-L1-Q1",
       "result": "corrected",
-      "finding": "La répétition conceptuelle a été supprimée par une question distincte ; banque runtime, clé sémantique et oracle alignés."
+      "finding": "Évalue l'ordre exact des opérations de LOOP : décrémentation de CX, puis test du résultat."
     },
     {
       "id": "C16-L1-Q2",
       "result": "passed",
-      "finding": "Répète la condition CX non nul et ZF=1 déjà demandée par C16-L2-Q1."
+      "finding": "Applique la condition de LOOPE en combinant CX non nul après décrémentation et ZF=1."
     },
     {
       "id": "C16-L1-Q3",
       "result": "passed",
-      "finding": "Répète le fait que JCXZ ne décrémente pas CX, déjà demandé par C16-L3-Q1."
+      "finding": "Vérifie que JCXZ teste CX sans le décrémenter."
     },
     {
       "id": "C16-L2-Q1",
       "result": "corrected",
-      "finding": "La répétition conceptuelle a été supprimée par une question distincte ; banque runtime, clé sémantique et oracle alignés."
+      "finding": "Traite le cas limite CX=1 avant LOOPE : CX devient zéro, donc le branchement n'est pas pris même si ZF=1."
     },
     {
       "id": "C16-L2-Q2",
       "result": "passed",
-      "finding": "La condition LOOPNE est exacte : CX non nul après décrémentation et ZF=0."
+      "finding": "Vérifie la condition de LOOPNE : CX non nul après décrémentation et ZF=0."
     },
     {
       "id": "C16-L2-Q3",
       "result": "passed",
-      "finding": "Répète le fait que LOOPE lit le ZF existant, également demandé par C16-F-Q8."
+      "finding": "Vérifie que LOOPE lit le ZF déjà établi et n'effectue aucune comparaison implicite."
     },
     {
       "id": "C16-L3-Q1",
       "result": "corrected",
-      "finding": "La répétition conceptuelle a été supprimée par une question distincte ; banque runtime, clé sémantique et oracle alignés."
+      "finding": "Vérifie que JCXZ préserve FLAGS."
     },
     {
       "id": "C16-L3-Q2",
       "result": "passed",
-      "finding": "Le calcul 0000h−1 donne FFFFh en arithmétique 16 bits modulo 65536."
+      "finding": "Applique l'arithmétique 16 bits modulo 65536 : décrémenter 0000h produit FFFFh."
     },
     {
       "id": "C16-L3-Q3",
       "result": "passed",
-      "finding": "L'encodage JCXZ est E3 rel8."
+      "finding": "Identifie l'encodage court E3 rel8 de JCXZ."
     }
   ],
   "summary": {
@@ -124,5 +124,5 @@
     "officialCertificationCountAfter": 384,
     "remainingOfficialCertification": 300
   },
-  "note": "Quatre répétitions ont été corrigées dans la banque runtime et alignées avec la clé sémantique et les oracles indépendants. La certification officielle reste inchangée."
+  "note": "Les 19 constats ont été reformulés pour décrire le contenu effectivement présent dans la banque de questions et éviter les anciennes mentions de répétitions conceptuelles qui ne correspondent plus aux questions actuelles. Les quatre corrections historiques restent tracées par le statut corrected. La certification officielle reste inchangée."
 }
