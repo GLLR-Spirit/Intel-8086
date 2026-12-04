@@ -101,6 +101,8 @@ jobs:
         run: node tests/alu-immediate-execution-8086.cjs
       - name: Run ALU logical immediate execution matrix
         run: node tests/alu-logical-immediate-execution-8086.cjs
+      - name: Run TEST immediate execution matrix
+        run: node tests/test-immediate-execution-8086.cjs
       - name: Run exhaustive 8-bit ALU oracle and representative simulator differential audit
         run: node tests/alu-exhaustive-byte-pairs-8086.cjs
       - name: Run 16-bit ALU operand-domain and FLAGS matrix
