@@ -903,3 +903,19 @@ Les suites `modrm-matrix`, `group-opcodes` et `operand-constraints` complètent 
 ### 16.28 ADD / ADC / SUB / SBB — validation assembleur
 
 Les 5 120 formes directionnelles, 480 formes immédiates et dix variantes accumulateur sont vérifiées contre leurs octets attendus ; les extensions de groupe et champs ModR/M sont couvertes par `alu-forms-8086.cjs` et `modrm-matrix.cjs`. Statut assembleur : Oui pour les quatre instructions.
+
+
+### 16.29 Exécution source multi-segment — transferts far et cohérence CS:IP (4 décembre 2026)
+
+La suite `tests/source-multi-segment-8086.cjs` est exécutée dans le workflow CI [47397106347](https://github.com/GLLR-Spirit/Intel-8086/actions/runs/47397106347), associé au correctif documentaire PR #38. Le workflow a terminé avec succès : les trois jobs `Certification intégrale EX01–EX48`, `simulator-smoke-tests` et `course-browser-audit` sont réussis.
+
+La suite couvre **34 scénarios** d'exécution source multi-segment, dont :
+- chargement de plusieurs images de code avec leurs couples CS:IP ;
+- transferts far directs et indirects, appels imbriqués et retour RETF ;
+- frontières CS:IP, démarrage avec IP non nul et bouclage de IP ;
+- overrides de segment et bouclage de l'adresse physique sur 20 bits ;
+- comparaison des états source et binaire pour les cas explicitement prévus par la suite.
+
+Cette preuve corrige l'ancienne description selon laquelle le moteur source ne pouvait pas charger de code dans un autre segment CS. Elle établit une capacité logicielle du moteur source et une cohérence sur les scénarios testés ; elle ne prouve ni l'exhaustivité de toutes les combinaisons de transferts far, ni l'équivalence du séquencement matériel, du bus ou des cycles du 8086.
+
+**Statut de couverture :** preuve ciblée ajoutée pour l'exécution source multi-segment. Aucun nombre global de formes n'est recalculé et aucun pourcentage de couverture des 93 mnémoniques n'est déduit de cette suite.
