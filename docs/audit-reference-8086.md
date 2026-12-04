@@ -52,7 +52,13 @@ La suite indépendante couvre désormais MOV, ADD, SUB, CMP, ADC et SBB avec des
 - Intel, *8086 Family User's Manual*, octobre 1979 — tables d'instructions, effets des indicateurs, temps d'exécution et calcul des adresses effectives : https://www.inf.pucrs.br/~calazans/undergrad/orgcomp_EC/mat_microproc/intel-8086_family_Users_Manual.pdf
 - Intel, *MCS-86 Macro Assembly Language Reference Manual*, septembre 1979 — syntaxe d'assemblage et formes d'opérandes : https://mark-ogden.uk/files/intel/publications/9800640-02%20MCS-86%20Macro%20Assembly%20Language%20Reference%20Manual-Sep79.pdf
 
-## Actualisation des preuves — 4 décembre 2026\n\nLe run post-fusion `47231831328`, exécuté sur `main` au commit `e54e9b4d2100ff8dd5fad3471e5aa6406da43e3c`, a réussi sur ses trois jobs. Le run de la PR #20 (`47232381878`, commit `bc4f48ca78e07c2e749fbebe8a69bc592c82935a`) ajoute un contrôle navigateur réel des outils : calcul d'adresse 20 bits et rebouclage, rejet d'entrée invalide, 128 lignes ASCII, recherche hexadécimale et par nom de contrôle, et résistance à une entrée HTML. Cette dernière validation concerne la branche de la PR #20 et ne signifie pas que celle-ci est fusionnée.\n\nLa certification sémantique officielle du questionnaire demeure distincte : 384/684 éléments certifiés, 300 en attente. Les 684 éléments éditoriaux (énoncés, choix, réponses et explications) ne constituent pas 684 validations sémantiques indépendantes.\n\n## Critère de clôture de l'audit
+## Actualisation des preuves — 4 décembre 2026
+
+Le run post-fusion `47231831328`, exécuté sur `main` au commit `e54e9b4d2100ff8dd5fad3471e5aa6406da43e3c`, a réussi sur ses trois jobs. Le run de la PR #20 (`47232381878`, commit `bc4f48ca78e07c2e749fbebe8a69bc592c82935a`) ajoute un contrôle navigateur réel des outils : calcul d'adresse 20 bits et rebouclage, rejet d'entrée invalide, 128 lignes ASCII, recherche hexadécimale et par nom de contrôle, et résistance à une entrée HTML. Cette dernière validation concerne la branche de la PR #20 et ne signifie pas que celle-ci est fusionnée.
+
+La certification sémantique officielle du questionnaire demeure distincte : 384/684 éléments certifiés, 300 en attente. Les 684 éléments éditoriaux (énoncés, choix, réponses et explications) ne constituent pas 684 validations sémantiques indépendantes.
+
+## Critère de clôture de l'audit
 
 L'audit ne sera considéré comme terminé que lorsque l'inventaire canonique aura une fiche traçable pour chaque instruction/alias pertinent, que chaque forme aura des opérandes/restrictions/FLAGS/cycles vérifiés, et que les statuts de support seront confirmés par des tests positifs et négatifs. Les entrées non applicables devront être explicitement marquées « sans objet », pas laissées ambiguës.
 
