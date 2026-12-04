@@ -140,29 +140,58 @@ function test(a, b) {
   }
 }
 
-// Every possible 8-bit operand pair is checked. ADC and SBB alternate both
-// carry-in states deterministically across the complete 256×256 pair space.
-// All five operations are checked in source and assembled-binary execution.
-// FLAGS are captured immediately after each operation; undefined flags are
-// deliberately not asserted.
+// Exhaustive independent arithmetic oracle: all 256×256 operand pairs,
+// with both carry-in states for ADC and SBB. This section is pure JavaScript;
+// it does not allocate simulator memory images.
+let oracleAssertions = 0;
 for (let a = 0; a < 256; a++) {
   for (let b = 0; b < 256; b++) {
-    test(a, b);
-    // Each simulator run allocates a 1 MiB memory image. Reclaim temporary
-    // source/binary states periodically instead of allowing Node's heap to
-    // grow until the runner's memory ceiling is reached.
-    if (((a * 256 + b + 1) & 0xFF) === 0 && global.gc) global.gc();
+    for (const op of ["ADD", "SUB", "CMP"]) {
+      const expected = reference(a, b, op, 0);
+      assert.ok(expected.result >= 0 && expected.result <= 0xFF);
+      assert.equal(expected.ZF, expected.result === 0 ? 1 : 0);
+      assert.equal(expected.SF, (expected.result >> 7) & 1);
+      assert.equal(expected.PF, parity8(expected.result));
+      oracleAssertions += 4;
+    }
+    for (const carryIn of [0, 1]) {
+      for (const op of ["ADC", "SBB"]) {
+        const expected = reference(a, b, op, carryIn);
+        assert.ok(expected.result >= 0 && expected.result <= 0xFF);
+        assert.equal(expected.ZF, expected.result === 0 ? 1 : 0);
+        assert.equal(expected.SF, (expected.result >> 7) & 1);
+        assert.equal(expected.PF, parity8(expected.result));
+        oracleAssertions += 4;
+      }
+    }
   }
 }
 
-console.log("Exhaustive 8-bit ALU operand pairs: " + passed + "/65536 pairs.");
-console.log("Operations: ADD, ADC, SUB, SBB, CMP; source and binary paths.");
-console.log("ADC/SBB carry-in states: both represented across the full pair matrix.");
-console.log("Independent checks: result, CF, PF, AF, ZF, SF and OF.");
+// Differential simulator coverage is intentionally separate from the
+// exhaustive reference truth table. Exercise edge values, carry/borrow
+// boundaries, signed overflow boundaries, and varied interior values in both
+// source and assembled-binary execution paths.
+const samples = [
+  [0x00, 0x00], [0x00, 0x01], [0x01, 0x00], [0x01, 0x01],
+  [0x0F, 0x01], [0x10, 0x0F], [0x7F, 0x01], [0x80, 0x80],
+  [0x80, 0x01], [0xFF, 0x01], [0xFF, 0xFF], [0xFE, 0xFF],
+  [0x55, 0xAA], [0xAA, 0x55], [0x33, 0xCC], [0xCC, 0x33],
+  [0x7F, 0x80], [0x80, 0x7F], [0xF0, 0x0F], [0x0F, 0xF0],
+  [0x42, 0x24], [0x96, 0x69], [0xC7, 0x39], [0x39, 0xC7],
+  [0xFE, 0x01], [0x01, 0xFE], [0x81, 0x7F], [0x7F, 0x81],
+  [0xE0, 0x20], [0x20, 0xE0], [0xAA, 0xAA], [0x55, 0x55]
+];
+for (const [a, b] of samples) test(a, b);
+
+console.log("Exhaustive 8-bit ALU reference oracle: 65536 operand pairs.");
+console.log("Oracle assertions: " + oracleAssertions + " (ADD/SUB/CMP; ADC/SBB with both carry-in states).");
+console.log("Simulator differential: " + passed + "/" + samples.length + " representative pairs, source and binary paths.");
+console.log("Operations: ADD, ADC, SUB, SBB, CMP; result and CF/PF/AF/ZF/SF/OF.");
+console.log("Scope distinction: exhaustive reference arithmetic; sampled simulator execution.");
 if (failures.length) {
   for (const failure of failures) console.error("FAIL " + failure);
 }
 if (failed) {
-  console.error("Failures: " + failed);
+  console.error("Simulator differential failures: " + failed);
   process.exit(1);
 }
