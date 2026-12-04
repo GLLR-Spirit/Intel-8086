@@ -26,9 +26,9 @@ Branche : \`audit/exercises-batch-01-2026-11-28\`
 
 Le test \`tests/exercise-method-batch-05.cjs\` vérifie les huit corrections de référence et huit programmes alternatifs qui satisfont les prédicats finaux sans démontrer la méthode. Les huit contournements doivent être rejetés.
 
-- Statut historique : les mentions de certification antérieures ne sont pas reconduites par la réconciliation du 4 décembre 2026 ; elles ne remplacent pas une validation actuelle et indépendante.
+## Limites de certification
 
-- Statut historique : les mentions de certification antérieures ne sont pas reconduites par la réconciliation du 4 décembre 2026 ; elles ne remplacent pas une validation actuelle et indépendante.
+Le lot ne sera pas déclaré certifié avant réussite de la CI et de l'audit navigateur, puis revue distincte des huit corrections pédagogiques. Les contrôles automatiques de trace ne remplacent pas la lecture humaine des explications.
 
 
 ## Décision finale — EX41–EX48
@@ -39,7 +39,7 @@ Sur le commit `28c1a943632962b6f091ef036287fd19806a3fe9` :
 - 8/8 corrections de référence acceptées ; 8/8 contournements résultat-seul rejetés.
 - Le différentiel global des 48 corrections confirme la parité des états architecturaux source/binaire.
 - Revue distincte des consignes, indices, étapes et corrections : PASS.
-- Statut historique : les mentions de certification antérieures ne sont pas reconduites par la réconciliation du 4 décembre 2026 ; elles ne remplacent pas une validation actuelle et indépendante.
+- Statut historique : cette décision antérieure n'est pas reconduite par la réconciliation du 4 décembre 2026 ; elle ne remplace pas une validation actuelle et indépendante.
 
 
 ## Vérification finale consolidée
@@ -49,4 +49,4 @@ Sur le commit `bec9a22f275f8977ff6eb55eda177c0579b17132` :
 - `Niveau 3 — audit navigateur` : succès — run [46092464172](https://github.com/GLLR-Spirit/Intel-8086/actions/runs/46092464172).
 - Les séquences ordonnées de sauvegarde/restauration et de transfert du statut d'EX47/EX48 sont vérifiées en plus des traces REP/INT.
 - 8/8 méthodes de référence acceptées et 8/8 contournements rejetés.
-- Statut historique : les mentions de certification antérieures ne sont pas reconduites par la réconciliation du 4 décembre 2026 ; elles ne remplacent pas une validation actuelle et indépendante.
+- Statut historique : cette décision antérieure n'est pas reconduite par la réconciliation du 4 décembre 2026 ; elle ne remplace pas une validation actuelle et indépendante.

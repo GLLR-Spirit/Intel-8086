@@ -24,13 +24,13 @@ Branche : \`audit/exercises-batch-01-2026-11-28\`
 - Contrats de méthode renforcés pour les exercices d'encodage et de désassemblage, en complément des oracles binaires déjà présents.
 - Conservation des oracles supplémentaires EX33 (IP de reprise), EX35 (octets exacts) et EX37 (frontières du désassemblage).
 - Ajout de dix contournements négatifs qui conservent le prédicat de résultat mais doivent être refusés par la méthode ou l'oracle complémentaire.
-- Statut historique : les mentions de certification antérieures ne sont pas reconduites par la réconciliation du 4 décembre 2026 ; elles ne remplacent pas une validation actuelle et indépendante.
+- EX39 reste partiellement humain : le simulateur ne mesure pas les cycles physiques et ne peut pas certifier la justification d'optimisation.
 
 ## État de vérification
 
 Le test \`tests/exercise-method-batch-04.cjs\` vérifie les dix corrections de référence, les contrats sur les traces source et les dix contournements résultat-seul. Pour EX33, EX35 et EX37, il vérifie aussi le rejet par l'oracle complémentaire.
 
-- Statut historique : les mentions de certification antérieures ne sont pas reconduites par la réconciliation du 4 décembre 2026 ; elles ne remplacent pas une validation actuelle et indépendante.
+- Statut historique : cette décision antérieure n'est pas reconduite par la réconciliation du 4 décembre 2026 ; elle ne remplace pas une validation actuelle et indépendante.
 
 
 ## Vérification automatique et décision
@@ -41,7 +41,7 @@ Sur le commit `85d1715c7875ec21b9e40072a70f00eb6c779ee7` :
 - 10/10 corrections de référence acceptées ; 10/10 contournements résultat-seul rejetés.
 - EX33, EX35 et EX37 : les oracles complémentaires rejettent également les variantes qui omettent le retour d'interruption, l'encodage exact ou les frontières de désassemblage.
 
-- Statut historique : les mentions de certification antérieures ne sont pas reconduites par la réconciliation du 4 décembre 2026 ; elles ne remplacent pas une validation actuelle et indépendante.
+**Décision pédagogique : EX31–EX38 et EX40 ont fait l'objet d'une revue séparée des consignes, indices, étapes et corrections. EX39 reste non certifié**, car la justification demandée sur les cycles physiques doit être examinée humainement ; la simulation de SHL et le résultat AX=8 ne prouvent pas la qualité de cette justification. Le lot 4 n'est donc pas déclaré entièrement certifié.
 
 
 ## Vérification finale après clarification d'EX39
@@ -52,4 +52,4 @@ Sur le commit `bec9a22f275f8977ff6eb55eda177c0579b17132` :
 - Le contrat et le test utilisent le titre révisé d'EX39.
 - 10/10 méthodes de référence acceptées et 10/10 contournements rejetés.
 - Revue pédagogique des dix consignes, indices, étapes et corrections : PASS.
-- Statut historique : les mentions de certification antérieures ne sont pas reconduites par la réconciliation du 4 décembre 2026 ; elles ne remplacent pas une validation actuelle et indépendante.
+- Statut historique : cette décision antérieure n'est pas reconduite par la réconciliation du 4 décembre 2026 ; elle ne remplace pas une validation actuelle et indépendante.

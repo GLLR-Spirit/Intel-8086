@@ -31,7 +31,7 @@ Branche : `audit/exercises-batch-01-2026-11-28`
 - Relecture statique des dix consignes, programmes de départ et corrections : effectuée.
 - Contrats de méthode et tests négatifs : ajoutés.
 - Exécution automatique, audit navigateur et vérification pédagogique finale : en attente.
-- Statut historique : les mentions de certification antérieures ne sont pas reconduites par la réconciliation du 4 décembre 2026 ; elles ne remplacent pas une validation actuelle et indépendante.
+- Statut historique : cette décision antérieure n'est pas reconduite par la réconciliation du 4 décembre 2026 ; elle ne remplace pas une validation actuelle et indépendante.
 
 
 ## Diagnostic du premier test EX21
@@ -45,4 +45,4 @@ La première CI du lot 3 a confirmé que les tests des lots 1 et 2 passent, mais
 - `Niveau 3 — audit navigateur` : succès — run [46091088755](https://github.com/GLLR-Spirit/Intel-8086/actions/runs/46091088755).
 - 10/10 méthodes de référence acceptées ; 10/10 contournements résultat-seul rejetés ; le chemin AX>BX alternatif d'EX21 est accepté.
 - Les corrections pédagogiques ont été relues séparément. EX27 est maintenant différencié d'EX41 par la refonte d'EX41, et les autres objectifs du lot restent distincts.
-- Statut historique : les mentions de certification antérieures ne sont pas reconduites par la réconciliation du 4 décembre 2026 ; elles ne remplacent pas une validation actuelle et indépendante.
+- Statut historique : cette décision antérieure n'est pas reconduite par la réconciliation du 4 décembre 2026 ; elle ne remplace pas une validation actuelle et indépendante.

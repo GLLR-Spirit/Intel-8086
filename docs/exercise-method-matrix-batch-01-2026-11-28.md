@@ -6,7 +6,7 @@ Base : `main` au commit `9fd63e2f59607e58e957f3f93cf2cd457353e75f`
 
 ## Règle de décision
 
-- Statut historique : les mentions de certification antérieures ne sont pas reconduites par la réconciliation du 4 décembre 2026 ; elles ne remplacent pas une validation actuelle et indépendante.
+Un exercice n'est certifiable que si trois contrôles indépendants sont satisfaits :
 
 1. **Résultat** : la correction de référence satisfait le prédicat et les valeurs attendues.
 2. **Méthode** : la trace d'instructions réellement exécutées contient les opérations et opérandes obligatoires, dans l'ordre requis.
@@ -46,7 +46,7 @@ Les tests négatifs doivent construire un programme qui atteint le même état f
 - Fixtures négatives : ajoutées pour EX01–EX10.
 - EX04 : variante conditionnelle JNE ajoutée comme cas positif.
 - **Exécution réelle des tests et validation CI : en attente.** Aucun résultat de test n'est revendiqué dans ce rapport.
-- Statut historique : les mentions de certification antérieures ne sont pas reconduites par la réconciliation du 4 décembre 2026 ; elles ne remplacent pas une validation actuelle et indépendante.
+- **Certification pédagogique : non accordée** aux dix exercices tant que les tests ne sont pas exécutés et que la correction pédagogique n'a pas fait l'objet d'une validation indépendante distincte.
 
 ## Conditions de clôture du lot
 
@@ -65,7 +65,7 @@ La première exécution automatique de la PR a révélé deux défauts dans cett
 - **EX07** : le guide pédagogique réutilisait le programme de départ comme solution. En retirant la solution du programme de départ, la solution guidée était devenue incomplète. La solution de référence complète est maintenant rétablie séparément.
 - **EX04** : le contrat de branchement acceptait les alias ZF mais omettait les mnémoniques JE/JNE. Ces deux formes sont maintenant admises.
 
-- Statut historique : les mentions de certification antérieures ne sont pas reconduites par la réconciliation du 4 décembre 2026 ; elles ne remplacent pas une validation actuelle et indépendante.
+Les échecs ont été identifiés dans les journaux des jobs `learning-quality` et `level3-browser-audit`. Les corrections sont poussées sur la branche ; une nouvelle exécution automatique est nécessaire pour vérifier qu'elles règlent les deux défauts. **Le lot reste non certifié.**
 
 
 ### Renforcement final d'EX04
@@ -83,7 +83,7 @@ La vérification a été réalisée sur les trois axes distincts, sans utiliser 
 | Méthode | 10/10 méthodes de référence acceptées ; 10/10 contournements résultat-seul rejetés ; JNE équivalent accepté ; JA non pertinent rejeté pour EX04 | PASS |
 | Correction pédagogique | Relecture individuelle des consignes, indices, étapes, solutions et cohérence avec le niveau de chaque exercice | PASS |
 
-- Statut historique : les mentions de certification antérieures ne sont pas reconduites par la réconciliation du 4 décembre 2026 ; elles ne remplacent pas une validation actuelle et indépendante.
+- Statut historique : cette décision antérieure n'est pas reconduite par la réconciliation du 4 décembre 2026 ; elle ne remplace pas une validation actuelle et indépendante.
 
 ### CI et navigateur
 

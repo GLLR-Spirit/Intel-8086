@@ -33,7 +33,7 @@ Branche : `audit/exercises-batch-01-2026-11-28`
 - Relecture statique des consignes, programmes de départ et corrections : effectuée.
 - Contrats de méthode et tests négatifs : ajoutés.
 - Exécution automatique, audit navigateur et vérification pédagogique finale : en attente.
-- Statut historique : les mentions de certification antérieures ne sont pas reconduites par la réconciliation du 4 décembre 2026 ; elles ne remplacent pas une validation actuelle et indépendante.
+- Statut historique : cette décision antérieure n'est pas reconduite par la réconciliation du 4 décembre 2026 ; elle ne remplace pas une validation actuelle et indépendante.
 
 
 ## Diagnostic de l'audit navigateur
@@ -51,7 +51,7 @@ Le contrôle de méthode, les dix tests positifs/négatifs et l'audit différent
 | Méthode | 10/10 méthodes de référence acceptées ; 10/10 contournements résultat-seul rejetés ; alternative JLE signée acceptée pour EX20 | PASS |
 | Correction pédagogique | Relecture individuelle des dix consignes, indices, étapes, corrections et cohérence des objectifs | PASS |
 
-- Statut historique : les mentions de certification antérieures ne sont pas reconduites par la réconciliation du 4 décembre 2026 ; elles ne remplacent pas une validation actuelle et indépendante.
+- Statut historique : cette décision antérieure n'est pas reconduite par la réconciliation du 4 décembre 2026 ; elle ne remplace pas une validation actuelle et indépendante.
 
 ### CI et navigateur
 
