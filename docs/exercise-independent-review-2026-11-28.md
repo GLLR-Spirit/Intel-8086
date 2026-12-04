@@ -96,6 +96,22 @@ Pour chaque cas confirmé, la correction devra inclure :
 Aucun contrat n'a été ajouté dans cette passe : les signatures exactes doivent être fondées sur la trace réellement produite par l'exécution et testées contre les solutions de référence.
 
 
-## Note de réconciliation — 30 novembre 2026
+## Suivi après réconciliation — 4 décembre 2026
 
-Ce rapport demeure un relevé historique de la passe statique effectuée sur le commit `9fd63e2f59607e58e957f3f93cf2cd457353e75f`. Il précède la fusion de la PR #13 et ne décrit donc pas nécessairement l'état actuel des exercices, de leurs solutions ou de leurs validateurs. Les observations doivent être revalidées sur la branche de réconciliation avant toute décision éditoriale. Ce rapport ne constitue pas une certification individuelle ou humaine des 48 exercices.
+Cette revue reste un instantané statique du commit historique indiqué en tête. Les constats ci-dessous ont été rapprochés des changements intégrés depuis ; ils ne doivent pas être relus comme des défauts encore ouverts dans le `main` actuel.
+
+| Constat initial | Évolution portée sur le main courant | État |
+|---|---|---|
+| D1 — répétition EX14/EX20 | EX20 redéfini autour de +127 (`7Fh`) et −128 (`80h`) ; contrat signé et tests positifs/négatifs dédiés | Corrigé dans la conception et couvert par tests automatisés |
+| D2 — répétition EX27/EX41 | EX41 exige désormais la préservation de BX dans une procédure `CALL/RET` | Différenciation portée et testée |
+| D3 — répétition EX33/EX46 | EX46 exige la préservation de BX au-dessus du cadre `INT/IRET` | Différenciation portée et testée |
+| EX18 — SS:BP sans accès mémoire | L'exercice vérifie désormais une écriture et une relecture via `[BP]` | Méthode couverte par contrat de trace et oracle de résultat |
+| EX24 — TEST et boucle | Contrat de méthode et test négatif ajoutés | Couvert par tests automatisés |
+| EX26 — JMP | Cible et instruction de saut exigées dans la trace | Couvert par tests automatisés |
+| EX36 — `[BX+SI+4]` | Opérande mémoire exigée pour l'écriture et la relecture | Couvert par tests automatisés |
+| EX38 — overrides DS/ES | Les accès avec les deux segments sont exigés dans la trace | Couvert par tests automatisés |
+| EX40 — parcours SI/CX | Contrat de parcours du tableau et stockage du total | Couvert par tests automatisés |
+
+La campagne automatisée EX01–EX48 a passé ses contrôles positifs et négatifs sur la branche réconciliée ; les trois jobs CI ont aussi réussi après fusion dans `main`. Cela valide le périmètre des scénarios et contrats automatisés, pas une certification indépendante exhaustive de la qualité pédagogique.
+
+EX39 conserve un critère de réflexion sur les limites d'une simulation : une grille et une réponse modèle facilitent l'autoévaluation, mais une appréciation subjective complète demeure humaine. L'absence de matériel réel demeure inchangée ; aucun test logiciel ne démontre l'équivalence physique.
