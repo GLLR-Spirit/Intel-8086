@@ -95,35 +95,35 @@ Chaque graphie ci-dessous est conservée comme entrée autonome. Les synonymes n
 
 | Mnémotechnique | Condition logique | Alias | Contrôle |
 |---|---|---|---|
-| JO | OF=1 | — |Alias Jcc : opcode identique et désassemblage canonique vérifiés par mnemonic-aliases-8086.cjs |
-| JNO | OF=0 | — |Alias Jcc : opcode identique et désassemblage canonique vérifiés par mnemonic-aliases-8086.cjs |
-| JB | CF=1 | JC, JNAE |Alias Jcc : opcode identique et désassemblage canonique vérifiés par mnemonic-aliases-8086.cjs |
+| JO | OF=1 | — | Tests `relative-branches.cjs` : opcode 70h–7Fh, désassemblage rel8 et prédicat source/binaire vérifiés |
+| JNO | OF=0 | — | Tests `relative-branches.cjs` : opcode 70h–7Fh, désassemblage rel8 et prédicat source/binaire vérifiés |
+| JB | CF=1 | JC, JNAE | Tests `relative-branches.cjs` : opcode 70h–7Fh, désassemblage rel8 et prédicat source/binaire vérifiés |
 | JC | CF=1 | JB, JNAE | Tests `mnemonic-aliases-8086.cjs` : opcode identique et désassemblage canonique vérifiés |
 | JNAE | CF=1 | JB, JC | Tests `mnemonic-aliases-8086.cjs` : opcode identique et désassemblage canonique vérifiés |
-| JAE | CF=0 | JNB, JNC |Alias Jcc : opcode identique et désassemblage canonique vérifiés par mnemonic-aliases-8086.cjs |
+| JAE | CF=0 | JNB, JNC | Tests `relative-branches.cjs` : opcode 70h–7Fh, désassemblage rel8 et prédicat source/binaire vérifiés |
 | JNB | CF=0 | JAE, JNC | Tests `mnemonic-aliases-8086.cjs` : opcode identique et désassemblage canonique vérifiés |
 | JNC | CF=0 | JAE, JNB | Tests `mnemonic-aliases-8086.cjs` : opcode identique et désassemblage canonique vérifiés |
 | JZ | ZF=1 | JE | Tests `mnemonic-aliases-8086.cjs` : opcode identique et désassemblage canonique vérifiés |
-| JE | ZF=1 | JZ |Alias Jcc : opcode identique et désassemblage canonique vérifiés par mnemonic-aliases-8086.cjs |
+| JE | ZF=1 | JZ | Tests `relative-branches.cjs` : opcode 70h–7Fh, désassemblage rel8 et prédicat source/binaire vérifiés |
 | JNZ | ZF=0 | JNE | Tests `mnemonic-aliases-8086.cjs` : opcode identique et désassemblage canonique vérifiés |
-| JNE | ZF=0 | JNZ |Alias Jcc : opcode identique et désassemblage canonique vérifiés par mnemonic-aliases-8086.cjs |
-| JBE | CF=1 ou ZF=1 | JNA | À auditer |
+| JNE | ZF=0 | JNZ | Tests `relative-branches.cjs` : opcode 70h–7Fh, désassemblage rel8 et prédicat source/binaire vérifiés |
+| JBE | CF=1 ou ZF=1 | JNA | Tests `relative-branches.cjs` : opcode 70h–7Fh, désassemblage rel8 et prédicat source/binaire vérifiés |
 | JNA | CF=1 ou ZF=1 | JBE | Tests `mnemonic-aliases-8086.cjs` : opcode identique et désassemblage canonique vérifiés |
-| JA | CF=0 et ZF=0 | JNBE | À auditer |
+| JA | CF=0 et ZF=0 | JNBE | Tests `relative-branches.cjs` : opcode 70h–7Fh, désassemblage rel8 et prédicat source/binaire vérifiés |
 | JNBE | CF=0 et ZF=0 | JA | Tests `mnemonic-aliases-8086.cjs` : opcode identique et désassemblage canonique vérifiés |
-| JS | SF=1 | — | À auditer |
-| JNS | SF=0 | — | À auditer |
-| JP | PF=1 | JPE | À auditer |
+| JS | SF=1 | — | Tests `relative-branches.cjs` : opcode 70h–7Fh, désassemblage rel8 et prédicat source/binaire vérifiés |
+| JNS | SF=0 | — | Tests `relative-branches.cjs` : opcode 70h–7Fh, désassemblage rel8 et prédicat source/binaire vérifiés |
+| JP | PF=1 | JPE | Tests `relative-branches.cjs` : opcode 70h–7Fh, désassemblage rel8 et prédicat source/binaire vérifiés |
 | JPE | PF=1 | JP | Tests `mnemonic-aliases-8086.cjs` : opcode identique et désassemblage canonique vérifiés |
-| JNP | PF=0 | JPO | À auditer |
+| JNP | PF=0 | JPO | Tests `relative-branches.cjs` : opcode 70h–7Fh, désassemblage rel8 et prédicat source/binaire vérifiés |
 | JPO | PF=0 | JNP | Tests `mnemonic-aliases-8086.cjs` : opcode identique et désassemblage canonique vérifiés |
-| JL | SF≠OF | JNGE | À auditer |
+| JL | SF≠OF | JNGE | Tests `relative-branches.cjs` : opcode 70h–7Fh, désassemblage rel8 et prédicat source/binaire vérifiés |
 | JNGE | SF≠OF | JL | Tests `mnemonic-aliases-8086.cjs` : opcode identique et désassemblage canonique vérifiés |
-| JGE | SF=OF | JNL | À auditer |
+| JGE | SF=OF | JNL | Tests `relative-branches.cjs` : opcode 70h–7Fh, désassemblage rel8 et prédicat source/binaire vérifiés |
 | JNL | SF=OF | JGE | Tests `mnemonic-aliases-8086.cjs` : opcode identique et désassemblage canonique vérifiés |
-| JLE | ZF=1 ou SF≠OF | JNG | À auditer |
+| JLE | ZF=1 ou SF≠OF | JNG | Tests `relative-branches.cjs` : opcode 70h–7Fh, désassemblage rel8 et prédicat source/binaire vérifiés |
 | JNG | ZF=1 ou SF≠OF | JLE | Tests `mnemonic-aliases-8086.cjs` : opcode identique et désassemblage canonique vérifiés |
-| JG | ZF=0 et SF=OF | JNLE | À auditer |
+| JG | ZF=0 et SF=OF | JNLE | Tests `relative-branches.cjs` : opcode 70h–7Fh, désassemblage rel8 et prédicat source/binaire vérifiés |
 | JNLE | ZF=0 et SF=OF | JG | Tests `mnemonic-aliases-8086.cjs` : opcode identique et désassemblage canonique vérifiés |
 
 ## 6. Pile, registres FLAGS et indicateurs
@@ -224,12 +224,12 @@ Les codes ci-dessous sont les opcodes primaires ou les groupes d'opcodes archite
 | JLE/JNG | 7Eh | Saut conditionnel court | Alias de condition |
 | JMP | E9h (near rel16), EBh (short rel8), EAh (far direct), FFh /4 (near indirect), FFh /5 (far indirect) | Plusieurs formes de transfert | Mnémotechnique d'instruction |
 | JNE/JNZ | 75h | Saut conditionnel court | Alias de condition |
-| JNO | 71h | Saut conditionnel court | Mnémotechnique d'instruction |
+| JNO | 71h | Saut conditionnel court | Tests `relative-branches.cjs` : opcode 70h–7Fh, désassemblage rel8 et prédicat source/binaire vérifiés |
 | JNP/JPO | 7Bh | Saut conditionnel court | Alias de condition |
-| JNS | 79h | Saut conditionnel court | Mnémotechnique d'instruction |
-| JO | 70h | Saut conditionnel court | Mnémotechnique d'instruction |
+| JNS | 79h | Saut conditionnel court | Tests `relative-branches.cjs` : opcode 70h–7Fh, désassemblage rel8 et prédicat source/binaire vérifiés |
+| JO | 70h | Saut conditionnel court | Tests `relative-branches.cjs` : opcode 70h–7Fh, désassemblage rel8 et prédicat source/binaire vérifiés |
 | JP/JPE | 7Ah | Saut conditionnel court | Alias de condition |
-| JS | 78h | Saut conditionnel court | Mnémotechnique d'instruction |
+| JS | 78h | Saut conditionnel court | Tests `relative-branches.cjs` : opcode 70h–7Fh, désassemblage rel8 et prédicat source/binaire vérifiés |
 | LAHF | 9Fh | Opcode fixe | Mnémotechnique d'instruction |
 | LDS | C5h | ModR/M, destination r16 et source mémoire m16:16 | Mnémotechnique d'instruction |
 | LEA | 8Dh | ModR/M, destination r16 et source mémoire effective | Mnémotechnique d'instruction |
