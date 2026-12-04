@@ -139,6 +139,8 @@
     "blocked": 0,
     "officialCertificationCountBefore": 384,
     "officialCertificationCountAfter": 384,
-    "remainingOfficialCertification": 300
+    "remainingOfficialCertification": 300,
+    "passed": 14,
+    "needsRevision": 0
   }
 }
