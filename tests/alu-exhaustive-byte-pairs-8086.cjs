@@ -203,7 +203,7 @@ const samples = [
 for (const [a, b] of samples) test(a, b);
 
 console.log("Exhaustive 8-bit ALU reference oracle: 65536 operand pairs.");
-console.log("Oracle assertions: " + oracleAssertions + " (ADD/SUB/CMP; ADC/SBB with both carry-in states).");
+console.log("Oracle cross-check assertions: " + oracleAssertions + " (result + CF/PF/AF/ZF/SF/OF; arithmetic-range oracle vs independent bitwise equations).");
 console.log("Simulator differential: " + passed + "/" + samples.length + " representative pairs, source and binary paths.");
 console.log("Operations: ADD, ADC, SUB, SBB, CMP; result and CF/PF/AF/ZF/SF/OF.");
 console.log("Scope distinction: exhaustive reference arithmetic; sampled simulator execution.");
