@@ -1215,11 +1215,15 @@ setExerciseMethod("Intégration : parcours inverse et contrôle de mot",{
   {op:"MOV",args:["AX","DX"]}
  ]
 });
-setExerciseMethod("Raisonnement : comparaison signée",{requiredOperandSequences:[[{op:"CMP",args:["AL","BL"]}]],requiredAnyOps:[["JG","JLE","JNG","JNLE"]]});
-setExerciseMethod("Procédure : préserver un registre modifié",{requiredOperandSequences:[[
+setExerciseMethod("Raisonnement : comparaison signée",{requiredTrace:["CMP","MOV"],requiredOperands:[{op:"CMP",args:["AL","BL"]},{op:"MOV",args:["DX","1"]}],requiredOperandSequences:[[{op:"CMP",args:["AL","BL"]}]],requiredAnyOps:[["JG","JLE","JNG","JNLE"]]});
+setExerciseMethod("Procédure : préserver un registre modifié",{requiredTrace:["CALL","PUSH","ADD","POP","RET"],requiredOperands:[
+ {op:"CALL",args:["DOUBLE_AX"]},{op:"PUSH",args:["BX"]},{op:"ADD",args:["AX","AX"]},{op:"POP",args:["BX"]},{op:"RET",args:[]}
+],requiredOperandSequences:[[
  {op:"CALL",args:["DOUBLE_AX"]},{op:"PUSH",args:["BX"]},{op:"ADD",args:["AX","AX"]},{op:"POP",args:["BX"]},{op:"RET",args:[]}
 ]]});
-setExerciseMethod("Interruptions : préserver un registre dans le gestionnaire",{requiredOperandSequences:[[
+setExerciseMethod("Interruptions : préserver un registre dans le gestionnaire",{requiredTrace:["INT","PUSH","ADD","POP","IRET"],requiredOperands:[
+ {op:"INT",args:["31H"]},{op:"PUSH",args:["BX"]},{op:"ADD",args:["AX","3"]},{op:"POP",args:["BX"]},{op:"IRET",args:[]}
+],requiredOperandSequences:[[
  {op:"INT",args:["31H"]},{op:"PUSH",args:["BX"]},{op:"ADD",args:["AX","3"]},{op:"POP",args:["BX"]},{op:"IRET",args:[]}
 ]]});
 exerciseEditorialNotes[40]={prerequisites:"CALL/RET, PUSH/POP et convention de préservation des registres.",pitfall:"Une procédure qui modifie BX doit le sauvegarder avant le calcul puis le restaurer avant RET."};
