@@ -913,6 +913,20 @@ Les suites `modrm-matrix`, `group-opcodes` et `operand-constraints` complètent 
 Les 5 120 formes directionnelles, 480 formes immédiates et dix variantes accumulateur sont vérifiées contre leurs octets attendus ; les extensions de groupe et champs ModR/M sont couvertes par `alu-forms-8086.cjs` et `modrm-matrix.cjs`. Statut assembleur : Oui pour les quatre instructions.
 
 
+
+### 16.30 Sauts conditionnels Jcc et synonymes — rapprochement encodage / sémantique (4 décembre 2026)
+
+Deux suites indépendantes sont rapprochées ici :
+- `tests/relative-branches.cjs` : les 16 conditions canoniques JO/JNO/JB/JAE/JE/JNE/JBE/JA/JS/JNS/JP/JNP/JL/JGE/JLE/JG sont associées à leurs opcodes 70h–7Fh, assemblées et désassemblées ; huit couples d'opérandes alimentent un oracle arithmétique de CMP, puis les 16 prédicats sont vérifiés en exécution source et binaire. La suite vérifie aussi les cibles rel8, les offsets, et le rejet de flux tronqués.
+- `tests/mnemonic-aliases-8086.cjs` : les 14 graphies synonymes JC, JNAE, JNB, JNC, JZ, JNZ, JNA, JNBE, JPE, JPO, JNGE, JNL, JNG et JNLE sont comparées à leur forme canonique ; chaque alias doit produire le même opcode et le désassembleur restitue la graphie canonique.
+
+**Résultat de couverture lexical/encodage :** 16 conditions canoniques rapprochées de 70h–7Fh et 14 alias reliés à ces conditions. Les tests établissent le comportement des 16 prédicats sur les huit couples définis dans la suite ; ils ne constituent pas une exploration exhaustive de tous les états possibles des six FLAGS.
+
+**Limite documentaire :** la validation de l'acceptation par l'assembleur et de la normalisation du désassembleur ne prouve pas que chaque alias est une graphie historique officiellement documentée par Intel ASM86. Le statut historique des synonymes doit rester distinct du support logiciel observé.
+
+**Statut :** couverture logicielle ciblée pour les 16 conditions canoniques et 14 alias. Aucun décompte global des formes du processeur n'est recalculé.
+
+
 ### 16.29 Exécution source multi-segment — transferts far et cohérence CS:IP (4 décembre 2026)
 
 La suite `tests/source-multi-segment-8086.cjs` est exécutée dans le workflow CI [47397106347](https://github.com/GLLR-Spirit/Intel-8086/actions/runs/47397106347), associé au correctif documentaire PR #38. Le workflow a terminé avec succès : les trois jobs `Certification intégrale EX01–EX48`, `simulator-smoke-tests` et `course-browser-audit` sont réussis.
