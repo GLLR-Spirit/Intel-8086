@@ -29,12 +29,12 @@ const api = context.__exerciseMethodBatch05;
 assert.ok(api, "Exercise method audit API must be exposed");
 
 const cases = [
-  ["Procédure : préserver un registre modifié", "MOV AX,12\nMOV BX,1234h\nHLT"],
+  ["Procédure : appeler puis retourner", "MOV AX,10\nHLT"],
   ["Arithmétique : MUL puis DIV sur 8 bits", "MOV AX,0208h\nHLT"],
   ["FLAGS : préserver la retenue avec PUSHF/POPF", "STC\nHLT"],
   ["Chaînes : copier deux octets avec REP MOVSB", "MOV AX,1000h\nMOV DS,AX\nMOV AX,2000h\nMOV ES,AX\nMOV BYTE PTR ES:[0200h],41h\nMOV BYTE PTR ES:[0201h],42h\nMOV SI,0102h\nMOV DI,0202h\nMOV CX,0\nHLT"],
   ["Chaînes : rechercher 42h avec REPNE SCASB", "MOV AL,42h\nMOV DI,0102h\nMOV CX,1\nCMP AL,AL\nHLT"],
-  ["Interruptions : préserver un registre dans le gestionnaire", "MOV AX,7\nMOV BX,0BEEFh\nHLT"],
+  ["Interruptions : exécuter un gestionnaire logiciel", "MOV AX,1234h\nHLT"],
   ["Intégration : copier, vérifier et signaler par interruption", "MOV AX,1000h\nMOV DS,AX\nMOV AX,2000h\nMOV ES,AX\nMOV BYTE PTR ES:[0200h],11h\nMOV BYTE PTR ES:[0201h],22h\nMOV BYTE PTR ES:[0202h],33h\nMOV AX,1\nMOV BX,0BEEFh\nMOV SI,0103h\nMOV DI,0203h\nMOV CX,0\nHLT"],
   ["Intégration : parcours inverse et contrôle de mot", "MOV AX,1000h\nMOV DS,AX\nMOV AX,2000h\nMOV ES,AX\nMOV WORD PTR ES:[0200h],5678h\nMOV WORD PTR ES:[0202h],1234h\nMOV AX,1\nMOV BX,0BEEFh\nMOV SI,00FEh\nMOV DI,01FEh\nMOV CX,0\nCLD\nHLT"]
 ];
