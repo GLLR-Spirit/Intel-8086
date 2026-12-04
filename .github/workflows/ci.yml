@@ -105,6 +105,8 @@ jobs:
         run: node tests/test-immediate-execution-8086.cjs
       - name: Run TEST memory effective-address matrix
         run: node tests/test-memory-effective-address-8086.cjs
+      - name: Run TEST register-direct execution matrix
+        run: node tests/test-register-execution-8086.cjs
       - name: Run exhaustive 8-bit ALU oracle and representative simulator differential audit
         run: node tests/alu-exhaustive-byte-pairs-8086.cjs
       - name: Run 16-bit ALU operand-domain and FLAGS matrix
