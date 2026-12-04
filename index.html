@@ -973,7 +973,7 @@ setExerciseMethod("Interruption logicielle : INT et IRET",{requiredTrace:["INT",
 // lorsque l'énoncé impose explicitement une instruction ou un ordre de transferts.
 setExerciseMethod("Additionner deux nombres",{requiredTrace:["ADD"],requiredOperands:[{op:"ADD",args:["AX","BX"]}]});
 setExerciseMethod("Échanger deux valeurs",{requiredTrace:["MOV","MOV","MOV"],requiredOperands:[{op:"MOV",args:["DX","AX"]},{op:"MOV",args:["AX","BX"]},{op:"MOV",args:["BX","DX"]}]});
-setExerciseMethod("Comparer deux valeurs",{requiredTrace:["CMP","JE","MOV"],requiredOperands:[{op:"CMP",args:["AX","BX"]},{op:"JE",args:["EGAL"]},{op:"MOV",args:["CX","1"]}]});
+setExerciseMethod("Comparer deux valeurs",{requiredTrace:["CMP","MOV"],requiredOperands:[{op:"CMP",args:["AX","BX"]},{op:"MOV",args:["CX","1"]}],requiredAnyOps:[["JE","JZ","JNE","JNZ"]]});
 setExerciseMethod("Numération : addition en hexadécimal",{requiredTrace:["ADD"],requiredOperands:[{op:"ADD",args:["AL","BL"]}]});
 setExerciseMethod("Logique : appliquer un masque AND",{requiredTrace:["AND"],requiredOperands:[{op:"AND",args:["AL","0FH"]}]});
 setExerciseMethod("Soustraction et résultat nul",{requiredTrace:["SUB"],requiredOperands:[{op:"SUB",args:["AX","9"]}]});
@@ -1055,7 +1055,7 @@ setExerciseMethod("Intégration : parcours inverse et contrôle de mot",{require
 setExerciseMethod("Additionner deux nombres",{requiredOperands:[{op:"MOV",args:["AX","12"]},{op:"MOV",args:["BX","8"]},{op:"ADD",args:["AX","BX"]}]});
 setExerciseMethod("Échanger deux valeurs",{requiredOperands:[{op:"MOV",args:["AX","4"]},{op:"MOV",args:["BX","9"]},{op:"MOV",args:["DX","AX"]},{op:"MOV",args:["AX","BX"]},{op:"MOV",args:["BX","DX"]}]});
 setExerciseMethod("Somme répétée",{requiredOperands:[{op:"MOV",args:["AX","0"]},{op:"MOV",args:["CX","4"]},{op:"ADD",args:["AX","5"]},{op:"LOOP",args:["DEBUT"]}]});
-setExerciseMethod("Comparer deux valeurs",{requiredOperands:[{op:"MOV",args:["AX","15"]},{op:"MOV",args:["BX","15"]},{op:"CMP",args:["AX","BX"]},{op:"JE",args:["EGAL"]},{op:"MOV",args:["CX","1"]}]});
+setExerciseMethod("Comparer deux valeurs",{requiredOperands:[{op:"MOV",args:["AX","15"]},{op:"MOV",args:["BX","15"]},{op:"CMP",args:["AX","BX"]},{op:"MOV",args:["CX","1"]}]});
 setExerciseMethod("Somme de 1 à 6",{requiredOperands:[{op:"MOV",args:["AX","0"]},{op:"MOV",args:["BX","1"]},{op:"MOV",args:["CX","6"]},{op:"ADD",args:["AX","BX"]},{op:"INC",args:["BX"]},{op:"LOOP",args:["DEBUT"]}]});
 setExerciseMethod("Numération : addition en hexadécimal",{requiredOperands:[{op:"MOV",args:["AL","2AH"]},{op:"MOV",args:["BL","6"]},{op:"ADD",args:["AL","BL"]}]});
 setExerciseMethod("Pile : vérifier PUSH et POP",{requiredOperands:[{op:"MOV",args:["AX","1234H"]},{op:"PUSH",args:["AX"]},{op:"MOV",args:["AX","0"]},{op:"POP",args:["BX"]}]});
