@@ -109,6 +109,8 @@ jobs:
         run: node tests/test-register-execution-8086.cjs
       - name: Run TEST prefix applicability and LOCK matrix
         run: node tests/test-prefix-applicability-8086.cjs
+      - name: Audit Intel 8086 mnemonic aliases
+        run: node tests/mnemonic-aliases-8086.cjs
       - name: Run exhaustive 8-bit ALU oracle and representative simulator differential audit
         run: node tests/alu-exhaustive-byte-pairs-8086.cjs
       - name: Run 16-bit ALU operand-domain and FLAGS matrix
