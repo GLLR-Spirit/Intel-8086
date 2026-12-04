@@ -146,7 +146,13 @@ function test(a, b) {
 // FLAGS are captured immediately after each operation; undefined flags are
 // deliberately not asserted.
 for (let a = 0; a < 256; a++) {
-  for (let b = 0; b < 256; b++) test(a, b);
+  for (let b = 0; b < 256; b++) {
+    test(a, b);
+    // Each simulator run allocates a 1 MiB memory image. Reclaim temporary
+    // source/binary states periodically instead of allowing Node's heap to
+    // grow until the runner's memory ceiling is reached.
+    if (((a * 256 + b + 1) & 0xFF) === 0 && global.gc) global.gc();
+  }
 }
 
 console.log("Exhaustive 8-bit ALU operand pairs: " + passed + "/65536 pairs.");
