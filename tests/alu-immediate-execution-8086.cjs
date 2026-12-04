@@ -122,7 +122,6 @@ for (const form of FORMS) {
         const assembled = api.assemble(source);
         check(assembled && assembled.bytes && assembled.bytes.length > 0, form.name + " " + op + " assembled");
         const sourceState = api.execute(source);
-        if (form.name === "83-sign-extended-minus-one" && op === "ADD" && target === "AX" && carry === 0) console.log("DEBUG SOURCE", JSON.stringify({reg:sourceState.reg,flags:sourceState.flags,trace:sourceState.instructionTrace}));
         const binaryState = api.binary(Array.from(assembled.bytes), 0, 0, {});
         const label = form.name + " " + op + " " + target + " CF-in=" + carry;
         for (const [mode, state] of [["source", sourceState], ["binary", binaryState]]) {
