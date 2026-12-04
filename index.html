@@ -1395,12 +1395,12 @@ var editorRegisters={AX:1,BX:1,CX:1,DX:1,SP:1,BP:1,SI:1,DI:1,CS:1,DS:1,ES:1,SS:1
 function editorEscape(value){return String(value).replace(/[&<>"']/g,function(ch){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch];});}
 function highlightEditorLine(line){
  var commentAt=line.indexOf(";"),codePart=commentAt<0?line:line.slice(0,commentAt),comment=commentAt<0?"":line.slice(commentAt);
- var label=codePart.match(/^(\\s*[A-Za-z_][A-Za-z0-9_]*:)/),prefix=label?label[0]:"",rest=codePart.slice(prefix.length);
+ var label=codePart.match(/^(\s*[A-Za-z_][A-Za-z0-9_]*:)/),prefix=label?label[0]:"",rest=codePart.slice(prefix.length);
  var result=editorEscape(prefix);if(prefix)result='<span class="editor-token-label">'+result+'</span>';
- result+=rest.replace(/[A-Za-z_][A-Za-z0-9_]*|0x[0-9a-f]+|[0-9][0-9a-f]*h|[01]+b|\\d+|\\s+|./gi,function(token){
-  var upper=token.toUpperCase(),cls="";if(/^\\s+$/.test(token))return token;
+ result+=rest.replace(/[A-Za-z_][A-Za-z0-9_]*|0x[0-9a-f]+|[0-9][0-9a-f]*h|[01]+b|\d+|\s+|./gi,function(token){
+  var upper=token.toUpperCase(),cls="";if(/^\s+$/.test(token))return token;
   if(editorMnemonics[upper])cls="editor-token-op";else if(editorRegisters[upper])cls="editor-token-reg";
-  else if(/^(?:0X[0-9A-F]+|[0-9][0-9A-F]*H|[01]+B|\\d+)$/i.test(token))cls="editor-token-num";
+  else if(/^(?:0X[0-9A-F]+|[0-9][0-9A-F]*H|[01]+B|\d+)$/i.test(token))cls="editor-token-num";
   else if(/^(?:VECTOR|PORT|BYTE|WORD|PTR|FAR)$/i.test(token))cls="editor-token-directive";
   else if(/^[A-Za-z_]/.test(token))cls="editor-token-symbol";
   return cls?'<span class="'+cls+'">'+editorEscape(token)+'</span>':editorEscape(token);
