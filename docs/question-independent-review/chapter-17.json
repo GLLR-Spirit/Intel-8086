@@ -21,97 +21,97 @@
     {
       "id": "C17-L1-Q1",
       "result": "corrected",
-      "finding": "La répétition conceptuelle a été supprimée par une question distincte et un oracle recalculé."
+      "finding": "Pour le tableau [-5, -2, -8], l'initialisation robuste du maximum prend le premier élément, soit −5, plutôt qu'une sentinelle arbitraire."
     },
     {
       "id": "C17-L1-Q2",
       "result": "passed",
-      "finding": "Question vérifiée ; formulation, réponse et explication techniquement cohérentes."
+      "finding": "AX est utilisé comme accumulateur de somme dans l'exemple ; les additions successives mettent à jour ce registre."
     },
     {
       "id": "C17-L1-Q3",
       "result": "passed",
-      "finding": "Question vérifiée ; formulation, réponse et explication techniquement cohérentes."
+      "finding": "Les tests de recherche couvrent une cible au début, au milieu, absente et le cas d'un tableau vide."
     },
     {
       "id": "C17-L2-Q1",
       "result": "passed",
-      "finding": "Question vérifiée ; formulation, réponse et explication techniquement cohérentes."
+      "finding": "Trois additions de 2 à partir de zéro donnent AX=6."
     },
     {
       "id": "C17-L2-Q2",
       "result": "passed",
-      "finding": "Question vérifiée ; formulation, réponse et explication techniquement cohérentes."
+      "finding": "DX compte les éléments traités dans l'exemple et s'incrémente à chaque itération."
     },
     {
       "id": "C17-L2-Q3",
       "result": "passed",
-      "finding": "Question vérifiée ; formulation, réponse et explication techniquement cohérentes."
+      "finding": "Une somme dépassant 16 bits doit propager la retenue vers le mot haut, par exemple avec ADC."
     },
     {
       "id": "C17-L3-Q1",
       "result": "passed",
-      "finding": "Question vérifiée ; formulation, réponse et explication techniquement cohérentes."
+      "finding": "La recherche séquentielle compare les éléments dans l'ordre jusqu'à trouver la cible ou atteindre la fin."
     },
     {
       "id": "C17-L3-Q2",
       "result": "passed",
-      "finding": "Question vérifiée ; formulation, réponse et explication techniquement cohérentes."
+      "finding": "Le nombre d'éléments restants doit être contrôlé avant chaque lecture mémoire pour empêcher un accès hors limites."
     },
     {
       "id": "C17-L3-Q3",
       "result": "passed",
-      "finding": "Question vérifiée ; formulation, réponse et explication techniquement cohérentes."
+      "finding": "Une recherche infructueuse doit produire un état explicite non trouvé, distinct d'un index valide."
     },
     {
       "id": "C17-F-Q1",
       "result": "passed",
-      "finding": "Question vérifiée ; formulation, réponse et explication techniquement cohérentes."
+      "finding": "L'initialisation du maximum à partir du premier élément fonctionne aussi lorsque toutes les valeurs sont négatives."
     },
     {
       "id": "C17-F-Q2",
       "result": "passed",
-      "finding": "Question vérifiée ; formulation, réponse et explication techniquement cohérentes."
+      "finding": "JA teste CF=0 et ZF=0 ; cette condition correspond à une supériorité stricte en comparaison non signée."
     },
     {
       "id": "C17-F-Q3",
       "result": "corrected",
-      "finding": "AX est le registre accumulateur de l'exemple ; CS et IP servent au contrôle du flot de code."
+      "finding": "AX est le registre accumulateur de l'exemple de somme ; CS et IP servent au contrôle du flot d'instructions."
     },
     {
       "id": "C17-F-Q4",
       "result": "corrected",
-      "finding": "Une somme multi-mots doit propager la retenue au mot haut avec ADC."
+      "finding": "Une somme multi-mots doit préserver la retenue du mot bas et l'ajouter au mot haut, notamment avec ADC."
     },
     {
       "id": "C17-F-Q5",
       "result": "passed",
-      "finding": "Question vérifiée ; formulation, réponse et explication techniquement cohérentes."
+      "finding": "LOOP utilise implicitement CX comme compteur et le décrémente avant de tester sa valeur."
     },
     {
       "id": "C17-F-Q6",
       "result": "passed",
-      "finding": "Question vérifiée ; formulation, réponse et explication techniquement cohérentes."
+      "finding": "Un tableau vide doit être détecté avant la première lecture mémoire ; le nombre de lectures doit rester nul."
     },
     {
       "id": "C17-F-Q7",
       "result": "corrected",
-      "finding": "Une recherche infructueuse doit produire un état explicite non trouvé, distinct d'un index valide."
+      "finding": "Le résultat de recherche doit distinguer explicitement trouvé et non trouvé afin de ne pas confondre l'absence avec un index valide."
     },
     {
       "id": "C17-F-Q8",
       "result": "corrected",
-      "finding": "L'index égal à la longueur est hors limites et doit être rejeté avant lecture."
+      "finding": "Le cas index égal à la longueur est hors limites : la vérification doit échouer avant toute lecture mémoire."
     },
     {
       "id": "C17-F-Q9",
       "result": "passed",
-      "finding": "Question vérifiée ; formulation, réponse et explication techniquement cohérentes."
+      "finding": "La comparaison doit préciser si les données sont signées ou non signées, car le choix de Jcc dépend de cette interprétation."
     },
     {
       "id": "C17-F-Q10",
       "result": "corrected",
-      "finding": "Le nombre d'éléments restants doit être vérifié avant chaque lecture mémoire."
+      "finding": "Le compteur d'éléments restants doit être vérifié avant chaque lecture afin d'empêcher le dépassement de la dernière case."
     }
   ],
   "summary": {
@@ -124,5 +124,6 @@
     "officialCertificationCountAfter": 384,
     "remainingOfficialCertification": 300
   },
-  "openFindings": []
+  "openFindings": [],
+  "note": "Les constats ont été alignés individuellement sur les énoncés, réponses et oracles actuels du chapitre 17. Les six statuts corrected historiques sont conservés ; les treize statuts passed sont conservés. Cette revue ne modifie pas le registre officiel de certification."
 }
