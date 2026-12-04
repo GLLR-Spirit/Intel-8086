@@ -24,7 +24,7 @@ L'audit d'exhaustivité et de précision est en cours. Le suivi des vérificatio
 
 ## Tests de référence des instructions
 
-Les suites automatisées actuelles couvrent les tests de fumée, les vecteurs binaires indépendants, les matrices ModR/M, les interactions de préfixes, les comparaisons avec GNU as en mode 16 bits et les audits différentiels source/binaire. Le [workflow CI](https://github.com/GLLR-Spirit/Intel-8086/actions/runs/46014172472) du commit audité du 27 novembre 2026 a réussi : 378/378 smoke tests, 11 568/11 568 cas ModR/M et les autres suites configurées. Le [workflow navigateur](https://github.com/GLLR-Spirit/Intel-8086/actions/runs/46014172454) a également réussi.
+Le workflow CI post-fusion du 3 décembre 2026, exécuté sur `main` au commit `e54e9b4d2100ff8dd5fad3471e5aa6406da43e3c`, a réussi sur ses trois jobs ([résultats](https://github.com/GLLR-Spirit/Intel-8086/actions/runs/47231831328)). Il valide notamment 378/378 tests smoke, 6 719 assertions du simulateur, 108/108 exemples de cours comparés entre exécution source et binaire, 48/48 corrections d'exercices avec contrôles de méthode et mutations négatives, 1 554/1 554 combinaisons de filtres et les parcours navigateur desktop/mobile. Les 684 éléments du questionnaire correspondent aux textes, choix, réponses et explications épinglés ; cela ne vaut pas certification sémantique des 684 questions. Le registre officiel de certification reste à 384/684, avec 300 éléments en attente.
 
 Ces résultats valident uniquement les chemins couverts par les tests. Le balayage structurel de tous les octets d'opcode ne prouve pas la sémantique de chaque instruction ; le projet reste un modèle logiciel pédagogique et ne prétend pas reproduire intégralement le matériel 8086.
 

@@ -4,7 +4,7 @@
 
 ## Inventaire canonique — première passe
 
-Le registre distinct des graphies mnémotechniques, synonymes, préfixes et éléments hors périmètre est maintenu dans [instruction-inventory-8086.md](instruction-inventory-8086.md). La matrice d'audit statique, fondée sur le code actuel, est maintenant consignée dans [coverage-audit-8086.md](coverage-audit-8086.md). Son dénominateur de travail est de 93 entrées canoniques ; les 58 cartes de l'interface ne sont pas utilisées comme dénominateur. Les graphies dont le statut historique est incertain (notamment FWAIT, XLATB et RETF) restent explicitement à confirmer et ne sont pas déclarées instructions canoniques sur la seule base de leur présence dans des assembleurs.
+Le registre distinct des graphies mnémotechniques, synonymes, préfixes et éléments hors périmètre est maintenu dans [instruction-inventory-8086.md](instruction-inventory-8086.md). La matrice d'audit statique, fondée sur le code actuel, est maintenant consignée dans [coverage-audit-8086.md](coverage-audit-8086.md). Son dénominateur de travail est de 93 entrées canoniques ; les 64 entrées documentaires de l'interface ne sont pas utilisées comme dénominateur. Les graphies dont le statut historique est incertain (notamment FWAIT, XLATB et RETF) restent explicitement à confirmer et ne sont pas déclarées instructions canoniques sur la seule base de leur présence dans des assembleurs.
 
 ## Réconciliation initiale des opcodes
 
@@ -12,7 +12,7 @@ Une première table de correspondance mnémotechnique/opcode ou groupe d'opcodes
 
 ## Périmètre vérifié dans cette passe
 
-L'interface actuelle expose 58 entrées documentaires. Ce nombre correspond aux cartes affichées, pas au nombre de mnémotechniques distincts : plusieurs cartes regroupent des alias ou des familles, et certaines décrivent des concepts non-instructions (adressage mémoire, directive pédagogique `VECTOR`).
+L'interface actuelle expose 64 entrées documentaires. Ce nombre correspond aux cartes affichées, pas au nombre de mnémotechniques distincts : plusieurs cartes regroupent des alias ou des familles, et certaines décrivent des concepts non-instructions (adressage mémoire, directive pédagogique `VECTOR`).
 
 Les fiches doivent être auditées au niveau de chaque forme d'encodage, et non uniquement au niveau du mnémotechnique. Une fiche regroupée ne prouve donc pas que toutes les variantes sont décrites.
 
@@ -45,12 +45,18 @@ La suite indépendante couvre désormais MOV, ADD, SUB, CMP, ADC et SBB avec des
 3. **FLAGS indéfinis :** certaines fiches mentionnent les indicateurs indéfinis, mais il faut vérifier chaque instruction et chaque variante contre la table Intel. « Indéfini » ne signifie ni « conservé » ni « égal à zéro ».
 4. **Cycles :** les valeurs regroupées ou formulées « variable » restent insuffisantes pour une référence de précision. Les coûts EA doivent être appliqués uniquement aux formes mémoire concernées. Les effets de prélecture BIU, les transferts de mots non alignés et les branchements doivent rester des notes distinctes.
 5. **Statuts de support :** les statuts doivent être testés par forme exacte. Une instruction interprétée mais non encodée n'est pas « prise en charge » par l'assembleur ; un opcode reconnu partiellement n'est pas un désassembleur complet.
-6. **Familles à réexaminer en priorité :** ADC/SBB/NEG, rotations et décalages, ajustements ASCII/BCD, transferts d'E/S, instructions de chaîne et préfixes REP, appels/retours proches et lointains, interruptions, instructions coprocesseur et WAIT/LOCK.
+6. **Familles et limites encore à examiner :** compléter la vérification historique de chaque mnémonique/alias et de chaque forme d'encodage ; approfondir les timings par forme et les effets FLAGS indéfinis ; documenter les limites du modèle des accès bus, de la prélecture BIU et des interactions avec le coprocesseur 8087. Les familles déjà couvertes par des suites dédiées (notamment rotations/décalages, BCD, E/S, chaînes, appels/retours, interruptions, LOCK et WAIT/ESC) restent à auditer sur les formes non encore couvertes, sans assimiler les tests ciblés à une certification exhaustive.
 
 ## Sources primaires de référence
 
 - Intel, *8086 Family User's Manual*, octobre 1979 — tables d'instructions, effets des indicateurs, temps d'exécution et calcul des adresses effectives : https://www.inf.pucrs.br/~calazans/undergrad/orgcomp_EC/mat_microproc/intel-8086_family_Users_Manual.pdf
 - Intel, *MCS-86 Macro Assembly Language Reference Manual*, septembre 1979 — syntaxe d'assemblage et formes d'opérandes : https://mark-ogden.uk/files/intel/publications/9800640-02%20MCS-86%20Macro%20Assembly%20Language%20Reference%20Manual-Sep79.pdf
+
+## Actualisation des preuves — 4 décembre 2026
+
+Le run post-fusion `47231831328`, exécuté sur `main` au commit `e54e9b4d2100ff8dd5fad3471e5aa6406da43e3c`, a réussi sur ses trois jobs. Le run de la PR #20 (`47232381878`, commit `bc4f48ca78e07c2e749fbebe8a69bc592c82935a`) ajoute un contrôle navigateur réel des outils : calcul d'adresse 20 bits et rebouclage, rejet d'entrée invalide, 128 lignes ASCII, recherche hexadécimale et par nom de contrôle, et résistance à une entrée HTML. Cette dernière validation concerne la branche de la PR #20 et ne signifie pas que celle-ci est fusionnée.
+
+La certification sémantique officielle du questionnaire demeure distincte : 384/684 éléments certifiés, 300 en attente. Les 684 éléments éditoriaux (énoncés, choix, réponses et explications) ne constituent pas 684 validations sémantiques indépendantes.
 
 ## Critère de clôture de l'audit
 

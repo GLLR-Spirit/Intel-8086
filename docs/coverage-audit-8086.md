@@ -3,9 +3,17 @@
 **Dépôt audité :** `GLLR-Spirit/Intel-8086`  
 **Branche de travail actuelle :** `main`  
 **Date de l'audit statique initial :** 24 novembre 2026  
-**Dernière actualisation ciblée :** 26 novembre 2026  
+**Dernière actualisation ciblée :** 4 décembre 2026  
 **Périmètre :** Intel 8086 original uniquement ; aucune instruction 80186 ou ultérieure n'est comptée.  
 **Nature :** registre cumulatif de l'audit statique et des validations CI. Les observations initiales peuvent être historiques ; les sections 18 à 25 et la matrice courante les supersèdent en cas de divergence. Ce document ne prétend pas certifier le comportement électrique ou matériel du processeur.
+
+## Actualisation des validations — 4 décembre 2026
+
+Le commit `e54e9b4d2100ff8dd5fad3471e5aa6406da43e3c` sur `main` a passé les trois jobs du workflow post-fusion `47231831328`. Les validations comprennent notamment 6 719 assertions du simulateur, les audits source/binaire et les contrôles navigateur desktop/mobile ; le détail des périmètres et des limites est conservé dans les journaux CI.
+
+La PR #20 ajoute sur sa branche `test/tools-browser-audit-2026-12-04` un audit Playwright des outils, validé par le run `47232381878` : calcul d'adresse physique 20 bits, rebouclage, rejet d'entrée invalide, table ASCII de 128 lignes, recherches `41h`/`LF`, résistance à l'injection HTML et absence d'erreur navigateur. Cette preuve est attachée à la branche de PR et ne doit pas être attribuée à `main` avant fusion.
+
+Ces résultats augmentent la couverture des scénarios testés ; ils ne modifient pas le dénominateur de 93 entrées canoniques et ne certifient ni l'exhaustivité de chaque forme ni l'équivalence électrique/matérielle.
 
 ## 1. Méthode et règle de comptage
 

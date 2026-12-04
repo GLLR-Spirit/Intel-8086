@@ -223,6 +223,8 @@ jobs:
         run: node tests/level3-browser-audit.cjs
       - name: Verify assembly editor usability and keyboard workflows
         run: node tests/editor-usability.cjs
+      - name: Validate tools in a real browser
+        run: node tests/tools-browser-audit.cjs
       - name: Verify XLAT through the real Step button
         run: node tests/xlat-interactive-8086.cjs
       - name: Verify XCHG through the real Step button

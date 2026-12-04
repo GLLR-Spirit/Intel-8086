@@ -5,7 +5,7 @@
 **Périmètre :** instructions du processeur Intel 8086 d'origine (pas 80186/80286+), avec séparation entre mnémotechniques principales, synonymes documentés et préfixes.  
 **Règle de comptage :** une ligne = une graphie mnémotechnique ; les alias restent des entrées propres afin de pouvoir les auditer individuellement.
 
-Cet inventaire est indépendant des 58 cartes de l'interface. Il contient un registre de travail des instructions, alias et préfixes ; il n'est pas encore certifié exhaustif et doit être rapproché de chaque tableau Intel pour détecter les omissions. Les statuts réels du simulateur, de l'assembleur et du désassembleur sont consignés séparément dans [coverage-audit-8086.md](coverage-audit-8086.md).
+Cet inventaire est indépendant des 64 entrées documentaires de l'interface. Il contient un registre de travail des instructions, alias et préfixes ; il n'est pas encore certifié exhaustif et doit être rapproché de chaque tableau Intel pour détecter les omissions. Les statuts réels du simulateur, de l'assembleur et du désassembleur sont consignés séparément dans [coverage-audit-8086.md](coverage-audit-8086.md).
 
 ## 1. Instructions et variantes de chaîne
 
