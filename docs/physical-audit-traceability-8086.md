@@ -93,3 +93,30 @@ Aucun changement du moteur, aucune fusion et aucun déploiement ne sont inclus d
 ## Note de portée — réconciliation du 4 décembre 2026
 
 Ce registre reste un instantané de l'audit initial. Les références de lignes et le commit de référence ci-dessus ne doivent pas être interprétés comme une cartographie ligne par ligne du `main` actuel. Depuis cet instantané, le dépôt a reçu des changements de simulateur, d'éditeur et de validation pédagogique. Le verdict de portée matérielle reste inchangé : ces changements et leurs tests CI sont des preuves logicielles P2 ; aucun test sur silicium P4 n'a été effectué.
+
+
+## 7. Réconciliation des références de code sur `main` — 4 décembre 2026
+
+**Référence de code vérifiée :** `main`, commit `4c6dbedee353de383bb0e74d66f4367d57dd8d74`.  
+**Fichier inspecté :** `index.html`, blob `85036e566aecab6ad4074565d9c9ce60f0f91250`.  
+Les numéros de lignes ci-dessous sont ceux de ce fichier à ce commit ; ils remplacent les anciens repères du commit d'audit initial uniquement pour la localisation du code. Ils ne changent pas les conclusions de portée matérielle.
+
+| ID | Élément vérifié sur `main` | Localisation actuelle | Observation |
+|---|---|---|---|
+| TR-01 | État CPU initial | `index.html:1486`, `fresh()` | Registres, neuf flags modélisés, mémoire sparse, E/S, pile, compteur d'instructions et trace sont des structures logicielles. Aucun registre interne BIU ni état de broches n'est présent dans cet état. |
+| TR-02 | Conversion segment:offset | `index.html:1508`, `physicalAddress()` | Calcul segment×16 + offset 16 bits, puis masque 20 bits. C'est une conversion d'adresse logicielle, pas un cycle d'adressage externe. |
+| TR-03 | Accès mémoire | `index.html:1509–1510`, `get()` / `set()` | Lecture/écriture dans `cpu.mem` via l'adresse calculée. Aucun séquenceur de bus, état READY ou temps de transaction n'est représenté dans ces fonctions. |
+| TR-04 | Exécution pas à pas | `index.html:1842`, `tick()` | `cpu.steps` est incrémenté une fois par instruction exécutée. Ce compteur n'est pas un compteur d'horloge, de T-states ou de cycles de bus. |
+| TR-05 | Exécution d'un flux binaire | `index.html:1847`, `executeBinary()` ; `index.html:1748`, `disassembleBytes()` | Le flux est traité par du code JavaScript de décodage/exécution. Cela ne constitue pas une unité de fetch physique ni une chronologie BIU/EU. |
+| TR-06 | File de prélecture de six octets | Aucun état de file dans `fresh()` (ligne 1486) ni ordonnanceur de prélecture dans le chemin `executeBinary()` (à partir de la ligne 1847) | La capacité de six octets est enseignée et évaluée dans le cours ; elle n'est pas implémentée comme file dynamique dans le moteur inspecté. |
+| TR-07 | Chevauchement EU/BIU | Aucun ordonnanceur EU/BIU identifié dans `execute()` / `tick()` (lignes 1554 et 1842) | Le simulateur exécute une instruction logicielle à la fois ; aucun chevauchement temporel de deux unités matérielles n'est établi. |
+| TR-08 à TR-11 | T1–T4, Tw/Ti/READY, modes minimum/maximum, HOLD/HLDA et RQ/GT | Aucun état correspondant identifié dans l'état CPU (ligne 1486) ou le chemin d'exécution (lignes 1554–1847) | Ces mécanismes restent hors du modèle logiciel observé. |
+| TR-12 | Préfixe LOCK | Analyse source : `index.html:1506`, `parseProgram()` ; décodage : ligne 1769 ; émission : ligne 1838, `encodingBytes()` | Le préfixe peut être reconnu, décodé et encodé. Aucun signal LOCK physique, verrouillage de bus ou arbitrage multi-maître n'en découle. |
+| TR-13 | WAIT et ESC | `index.html:1557`, branches `WAIT` et `ESC` dans `execute()` | Les deux formes retournent sans opération matérielle de synchronisation ou d'exécution 8087. L'audit logiciel des formes ne démontre ni l'entrée TEST ni le protocole coprocesseur. |
+| TR-14 | Interruptions logicielles | `index.html:1567`, `IRET` ; `index.html:1570`, `INT` | Le code gère des cadres logiciels et des vecteurs configurés. Cela ne prouve pas la reconnaissance INTR/NMI, l'acquittement INTA ou la priorité des interruptions externes. |
+
+### Conclusion de cette réconciliation
+
+Les repères de code ont été actualisés sans transformer une preuve logicielle en preuve matérielle. Les fonctions observées confirment le modèle de registres, la conversion d'adresse, la mémoire logicielle, le pas-à-pas, l'encodage/décodage et certains mécanismes d'interruption logicielle. Elles ne révèlent pas de modèle dynamique de BIU, de file de prélecture, de bus, de T-states, de signaux électriques ou de protocole externe.
+
+**Équivalence physique avec un Intel 8086 : toujours non établie.** Aucun test sur silicium P4 n'a été effectué.
