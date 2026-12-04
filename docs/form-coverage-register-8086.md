@@ -230,17 +230,25 @@ Les formes ci-dessous sont les formes architecturales de référence à suivre. 
 - Pour MUL/IMUL/DIV/IDIV, la taille de l'opérande explicite détermine le registre implicite, la largeur du résultat et les destinations quotient/reste.
 - Les FLAGS indéfinis ne doivent pas être comparés à une valeur fixe dans les oracles indépendants.
 
-## 13. Familles restantes à décomposer
+## 13. État des familles et travaux de réconciliation restants
 
-Les groupes suivants sont recensés, mais leur décompte forme-par-forme reste à faire avant tout score :
+**Note de cohérence documentaire (4 décembre 2026).** La liste initiale ci-dessous était un backlog de première passe. Elle est désormais partiellement supersédée par les sections 14 à 16.28 et par les suites CI dédiées ; elle ne doit plus être lue comme une affirmation que toutes ces familles sont encore sans tests.
 
-- Transferts et pile : PUSH/POP, PUSHF/POPF, MOV segment, LEA, LDS/LES, XCHG, XLAT, LAHF/SAHF.
-- Chaînes : MOVS, CMPS, STOS, LODS, SCAS en octet/mot, DF et combinaisons REP/REPE/REPNE.
-- Entrées/sorties : IN/OUT avec port immédiat ou DX, octet ou mot.
-- Interruptions et contrôle : INT imm8, INT3, INTO, IRET, HLT, WAIT, ESC, NOP, CLI/STI et instructions CLC/STC/CMC/CLD/STD.
-- Préfixes : F0, F2, F3 et overrides 26/2E/36/3E, seuls et combinés, y compris ordre, répétitions et flux tronqués.
+Les familles suivantes disposent maintenant de preuves ciblées documentées dans les sections ultérieures :
+- transferts et pile : MOV segment, PUSH/POP/PUSHF/POPF, LEA, LDS/LES, XCHG, XLAT, LAHF/SAHF ;
+- chaînes : dix instructions de chaîne, avec contrôles byte/word et interactions REP ;
+- E/S : huit formes IN/OUT sur la carte de ports logicielle ;
+- interruptions et contrôle : INT, INT3, INTO, IRET, HLT, WAIT, ESC, NOP et instructions de contrôle FLAGS ;
+- préfixes : interactions ciblées LOCK/REP et overrides de segment sur plusieurs familles.
 
-La phase 2 demeure ouverte : aucune somme de mnémoniques ou de suites exécutées n'est convertie en pourcentage global tant que ces familles ne sont pas décomposées en formes vérifiables.
+**Ce qui reste ouvert n'est pas l'absence générale de tests**, mais la réconciliation exhaustive et non redondante de chaque forme :
+1. construire un index unique reliant chacune des 93 entrées canoniques à ses formes Intel exactes, restrictions, encodeur, décodeur, exécution et tests ;
+2. vérifier chaque forme contre la référence primaire, en séparant opcode, extension ModR/M, taille, direction, mode d'adressage et octets additionnels ;
+3. achever la matrice transversale des préfixes (F0/F2/F3 et overrides 26/2E/36/3E), notamment ordre, répétitions, combinaisons autorisées/interdites et flux tronqués ;
+4. marquer les limites propres au modèle logiciel : LOCK sans atomicité du bus, WAIT/ESC sans protocole 8087, E/S simulées et interruptions matérielles non modélisées ;
+5. ne calculer aucun pourcentage global avant d'avoir défini le dénominateur exact des formes et vérifié l'absence de doublons entre alias, préfixes et formes canoniques.
+
+La phase de réconciliation reste donc ouverte. Les validations ciblées décrites plus loin ne sont ni une certification matérielle ni une preuve que toutes les formes des 93 entrées sont couvertes.
 
 
 ---
