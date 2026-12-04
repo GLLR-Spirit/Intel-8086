@@ -91,7 +91,7 @@ for(let index=0;index<48;index++){
     assert.equal(haltRows.length,1,id+" correction must have exactly one explicit HLT termination");
     assert.equal(source.reg.IP,(haltRows[0].offset+haltRows[0].size)&65535,id+" source execution must stop immediately after HLT");
     const parsed=api.parseProgram(guide.solution);
-    const vectorContracts={32:0x30,45:0x30,46:0x30,47:0x31};
+    const vectorContracts={32:0x30,45:0x31,46:0x30,47:0x31};
     if(Object.prototype.hasOwnProperty.call(vectorContracts,index)){
       const vector=vectorContracts[index];
       assert.equal(parsed.vectors&&parsed.vectors[String(vector)],"HANDLER",id+" must declare its exact software interrupt vector and handler");
