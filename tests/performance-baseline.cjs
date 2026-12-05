@@ -3,6 +3,7 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
+const zlib = require("node:zlib");
 const { chromium } = require("playwright");
 
 (async () => {
@@ -100,8 +101,11 @@ const { chromium } = require("playwright");
       lcp: window.__performanceAudit.lcp,
       cls: Number(window.__performanceAudit.cls.toFixed(4)),
       longTasks: window.__performanceAudit.longTasks,
-      eventTiming: window.__performanceAudit.eventTiming,
+      interactionEventCount: window.__performanceAudit.eventTiming.filter(entry => entry.interactionId > 0).length,
       maxInteractionEventDuration: Math.max(0, ...window.__performanceAudit.eventTiming.filter(entry => entry.interactionId > 0).map(entry => entry.duration)),
+      slowestInteractionEvent: window.__performanceAudit.eventTiming
+        .filter(entry => entry.interactionId > 0)
+        .sort((a, b) => b.duration - a.duration)[0] || null,
       cdp: {
         scriptDurationSeconds: cdpMetricMap.ScriptDuration ?? null,
         taskDurationSeconds: cdpMetricMap.TaskDuration ?? null,
@@ -113,6 +117,15 @@ const { chromium } = require("playwright");
   }, cdpMetricMap);
 
   await browser.close();
+  const html = fs.readFileSync("index.html");
+  metrics.documentCompressionEstimate = {
+    sourceBytes: html.length,
+    gzipBytes: zlib.gzipSync(html, { level: 9 }).length,
+    brotliBytes: zlib.brotliCompressSync(html, {
+      params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 11 }
+    }).length,
+    note: "Offline estimates only; these are not measurements of the compression actually served by the hosting provider."
+  };
   assert.equal(metrics.documentReadyState, "complete");
   assert.ok(metrics.navigation && metrics.navigation.loadEventEnd > 0,
     "Navigation Timing metrics must be available");
