@@ -903,3 +903,14 @@ Les suites `modrm-matrix`, `group-opcodes` et `operand-constraints` complètent 
 ### 16.28 ADD / ADC / SUB / SBB — validation assembleur
 
 Les 5 120 formes directionnelles, 480 formes immédiates et dix variantes accumulateur sont vérifiées contre leurs octets attendus ; les extensions de groupe et champs ModR/M sont couvertes par `alu-forms-8086.cjs` et `modrm-matrix.cjs`. Statut assembleur : Oui pour les quatre instructions.
+
+
+### 16.30 Répétition des instructions de chaîne — extension de matrice
+
+`tests/string-repeat-extension-8086.cjs` étend les contrôles REP/REPE/REPNE aux dix instructions de chaîne. La suite compte 18 scénarios source/binaire : huit scénarios ciblés (MOVSW, LODSB/LODSW, STOSB/STOSW, CMPSW, SCASW et CX=0 pour LODSB), puis dix scénarios supplémentaires avec DF=1 (MOVSB/MOVSW, LODSB/LODSW, STOSB/STOSW, CMPSB/CMPSW et SCASB/SCASW). Les assertions contrôlent les données transférées ou comparées, CX, SI/DI, ZF selon le cas, le préfixe REP/REPE/REPNE émis et la conservation de DF.
+
+Résultat CI du commit `c62ed257f865827f18894358a17ffdba61dbe2a2` : 18/18 scénarios réussis en source et binaire.
+
+Complément d'interaction validé sur le commit `fcff6ec0bdf9f818d0136256c61330bca6167bb9` : trois scénarios combinent override SS, répétition et DF=1 — `REP MOVSB`, `REP LODSW` et `REPE CMPSB`. Les trois réussissent en assemblage source et en exécution binaire. Le contrôle de ces scénarios fait échouer le processus de test en cas de régression. CI #2332 : simulateur, audit navigateur et certification automatisée EX01–EX48 réussis.
+
+Limites : il s'agit d'une extension ciblée, pas d'une matrice exhaustive de toutes les combinaisons répétition × instruction × préfixe de segment × DF. Les effets électriques et temporels restent hors périmètre.
