@@ -18,6 +18,14 @@ assert.match(markup, /name=["']twitter:card["']/i, "Social card metadata is requ
 assert.match(markup, /<main\b/i, "A main landmark is required");
 assert.match(markup, /<nav\b[^>]*aria-label=/i, "Primary navigation must have an accessible name");
 assert.match(markup, /<footer\b/i, "Footer landmark is required");
+assert.match(markup, /<section[^>]*class=["']hero["'][^>]*aria-label=/i,
+  "The introductory hero content must have a named region landmark");
+assert.match(markup, /<section[^>]*class=["']mode["'][^>]*aria-label=/i,
+  "The learning-mode selector must have a named region landmark");
+assert.match(markup, /class=["']table-wrap["'][^>]*role=["']region["'][^>]*aria-label=[^>]*tabindex=["']0["']/i,
+  "The scrollable ASCII table must be keyboard reachable and named");
+assert.match(html, /<h3>Réponse argumentée<\\/h3>/,
+  "Dynamically generated exercise reasoning must follow the heading hierarchy");
 assert.match(markup, /class=["']skip-link["'] href=["']#main-content["']/, "Keyboard skip navigation is required");
 assert.match(markup, /<main[^>]*id=["']main-content["'][^>]*tabindex=["']-1["']/, "Skip navigation target must be programmatically focusable");
 assert.match(markup, /:focus-visible/, "Keyboard focus indicators are required");
