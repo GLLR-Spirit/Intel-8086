@@ -72,8 +72,9 @@ function luminance(rgb) {
   });
   return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
 }
-function contrast(a, b) {
-  const l1 = luminance(a), l2 = luminance(b);
+function contrast(foreground, background, alpha = 1) {
+  const composited = foreground.map((channel, index) => channel * alpha + background[index] * (1 - alpha));
+  const l1 = luminance(composited), l2 = luminance(background);
   return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
 }
 
@@ -100,8 +101,11 @@ function contrast(a, b) {
           const style = getComputedStyle(el);
           const rect = el.getBoundingClientRect();
           if (!rect.width || !rect.height || style.display === "none" || style.visibility === "hidden") continue;
-          const color = rgbFromCss(style.color);
-          if (!color || Number(style.opacity) < 0.1) continue;
+          const colorMatch = style.color.match(/^rgba?\\(\\s*([\\d.]+)[,\\s]+([\\d.]+)[,\\s]+([\\d.]+)(?:\\s*[,/]\\s*([\\d.]+)%?)?\\s*\\)$/i);
+          if (!colorMatch) continue;
+          const color = colorMatch.slice(1, 4).map(Number);
+          const colorAlpha = colorMatch[4] === undefined ? 1 : Number(colorMatch[4]) / (style.color.includes("%") ? 100 : 1);
+          if (Number(style.opacity) < 0.1) continue;
           let opacity = 1, parent = el;
           while (parent && parent !== document.documentElement) {
             opacity *= Number(getComputedStyle(parent).opacity || 1);
@@ -114,6 +118,7 @@ function contrast(a, b) {
             tag: el.tagName.toLowerCase(),
             text: node.nodeValue.trim().replace(/\s+/g, " ").slice(0, 100),
             color,
+            effectiveAlpha: colorAlpha * opacity,
             large,
             fontSize,
             fontWeight: style.fontWeight,
@@ -136,7 +141,7 @@ function contrast(a, b) {
           [x + Math.min(2, width / 4), y + height - Math.min(2, height / 4)],
           [x + width - Math.min(2, width / 4), y + height - Math.min(2, height / 4)]
         ];
-        const ratios = points.map(([px, py]) => contrast(item.color, png.sample(px, py)));
+        const ratios = points.map(([px, py]) => contrast(item.color, png.sample(px, py), item.effectiveAlpha));
         const minimum = Math.min(...ratios);
         const threshold = item.large ? 3 : 4.5;
         checked.push({ ...item, minSampledContrast: Number(minimum.toFixed(2)), threshold, sampleCount: ratios.length, belowThreshold: minimum < threshold });
@@ -150,7 +155,7 @@ function contrast(a, b) {
       });
     }
     const summary = {
-      method: "Diagnostic pixel sampling: text is made transparent while preserving layout/backgrounds; four inset corner pixels are sampled from a full-page Chromium screenshot for each visible text node. It is not a WCAG conformance test and can miss gradients or overlays within glyph regions.",
+      method: "Diagnostic pixel sampling: text is made transparent while preserving layout/backgrounds; four inset corner pixels are sampled from a full-page Chromium screenshot for each visible text node. Foreground alpha and cumulative ancestor opacity are composited against each sampled background. It is not a WCAG conformance test and can miss gradients or overlays within glyph regions.",
       views,
       sampledNodeCount: scans.reduce((n, s) => n + s.textNodesSampled, 0),
       belowThresholdCount: scans.reduce((n, s) => n + s.belowThresholdCount, 0),
