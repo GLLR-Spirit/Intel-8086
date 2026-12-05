@@ -118,3 +118,43 @@ La prochaine mesure ajoute une estimation locale des tailles gzip et Brotli. Ces
 ### Accessibilité automatisée
 
 Sur les six vues (cours, éditeur, références, exercices, projets, outils), axe-core rapporte **0 violation, 0 nœud affecté et aucune erreur JavaScript**. Les contrôles classés « incomplete » sont maintenant détaillés dans la sortie de CI avec leurs sélecteurs, afin de cibler les vérifications manuelles, notamment le contraste. Ce résultat automatique n'est pas une certification WCAG et ne remplace pas les lecteurs d'écran.
+
+## Validation consolidée après correction du diagnostic axe-core
+
+Le workflow **47559254332** a terminé avec succès sur le commit `5f0c3fbaf1a29828e866756fb9ae3e44d23ca170` : **3 jobs sur 3 réussis**.
+
+- Simulateur : réussite.
+- Certification automatisée EX01–EX48 : 48/48.
+- Audit navigateur : Chromium, Firefox et WebKit réussis ; 378/378 auto-tests intégrés par moteur.
+- Les contrôles Playwright incluent les vues, les parcours clavier, les exercices, l'éditeur, les outils, les projets et les sauvegardes/restaurations.
+- Audit axe-core des six vues : **0 violation, 0 nœud affecté, aucune erreur JavaScript**.
+
+Les résultats axe-core contiennent néanmoins des vérifications « incomplete », notamment `color-contrast`, dont les éléments doivent être examinés manuellement. « 0 violation » signifie qu'aucune violation automatique certaine n'a été remontée par cette passe ; ce n'est pas une preuve de conformité WCAG complète.
+
+### Mesure de performance du workflow 47559254332
+
+Profil synthétique Chromium : viewport 390×844, CPU 4× ralenti, latence 150 ms, débit descendant 200 KiB/s.
+
+| Mesure | Résultat |
+|---|---:|
+| Réponse initiale | 153 ms |
+| DOMContentLoaded | 3 853 ms |
+| Document transféré | 722 577 octets |
+| Corps du document décodé | 722 277 octets |
+| LCP | 328 ms |
+| CLS | 0 |
+| Plus longue tâche | 111 ms |
+| Événement d'interaction le plus long observé | 40 ms (pointerdown) |
+| JavaScript CDP cumulé | 71 ms |
+| Tâches CDP cumulées | 451 ms |
+| Layout CDP cumulé | 69 ms |
+| Recalcul de style CDP | 13 ms |
+| Estimation gzip hors ligne | 197 122 octets |
+| Estimation Brotli hors ligne | 157 444 octets |
+| Ressources externes | 0 |
+
+Les tailles gzip/Brotli sont calculées localement à partir du document ; elles ne représentent pas les octets réellement servis par l'hébergement. Les mesures de timing sont une exécution synthétique unique, pas des Core Web Vitals terrain. L'événement pointerdown observé n'est pas une mesure INP réelle.
+
+### État à la date de cette validation
+
+Le correctif du script d'accessibilité est vérifié par une exécution CI verte. Les résultats de performance et d'accessibilité sont consignés, mais la revue manuelle des contrôles incomplets, le contraste global, les lecteurs d'écran, Safari sur appareils réels et la vérification HTTP de la compression sur l'URL publique restent à effectuer.
