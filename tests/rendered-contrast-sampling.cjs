@@ -131,12 +131,17 @@ function contrast(foreground, background, alpha = 1) {
       const checked = [];
       for (const item of candidates) {
         const { x, y, width, height } = item.rect;
+        // Ignore off-canvas/hidden content instead of clamping it to an unrelated edge pixel.
+        if (x + width <= 0 || y + height <= 0 || x >= png.width || y >= png.height) continue;
+        // Sample the interior cross, not rounded corners (which may be outside a button's fill).
         const points = [
-          [x + Math.min(2, width / 4), y + Math.min(2, height / 4)],
-          [x + width - Math.min(2, width / 4), y + Math.min(2, height / 4)],
-          [x + Math.min(2, width / 4), y + height - Math.min(2, height / 4)],
-          [x + width - Math.min(2, width / 4), y + height - Math.min(2, height / 4)]
-        ];
+          [x + width * 0.5, y + height * 0.5],
+          [x + width * 0.25, y + height * 0.5],
+          [x + width * 0.75, y + height * 0.5],
+          [x + width * 0.5, y + height * 0.25],
+          [x + width * 0.5, y + height * 0.75]
+        ].filter(([px, py]) => px >= 0 && py >= 0 && px < png.width && py < png.height);
+        if (!points.length) continue;
         const ratios = points.map(([px, py]) => contrast(item.color, png.sample(px, py), item.effectiveAlpha));
         const minimum = Math.min(...ratios);
         const threshold = item.large ? 3 : 4.5;
@@ -151,7 +156,7 @@ function contrast(foreground, background, alpha = 1) {
       });
     }
     const summary = {
-      method: "Diagnostic pixel sampling: text is made transparent while preserving layout/backgrounds; four inset corner pixels are sampled from a full-page Chromium screenshot for each visible text node. Foreground alpha and cumulative ancestor opacity are composited against each sampled background. It is not a WCAG conformance test and can miss gradients or overlays within glyph regions.",
+      method: "Diagnostic pixel sampling: text is made transparent while preserving layout/backgrounds; five interior cross pixels are sampled from a full-page Chromium screenshot for each visible text node; off-canvas elements are excluded and rounded corners are avoided. Foreground alpha and cumulative ancestor opacity are composited against each sampled background. It is not a WCAG conformance test and can miss gradients or overlays within glyph regions.",
       views,
       sampledNodeCount: scans.reduce((n, s) => n + s.textNodesSampled, 0),
       belowThresholdCount: scans.reduce((n, s) => n + s.belowThresholdCount, 0),
