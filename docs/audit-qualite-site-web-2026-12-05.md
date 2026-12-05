@@ -33,6 +33,10 @@ Les contrôles suivants ont réussi sur le commit `740ee85581af1a842ebbee995453c
 
 **Résultat CI : 3 jobs sur 3 réussis.** Ces résultats attestent les scénarios effectivement testés ; ils ne constituent pas une certification exhaustive de toutes les configurations de navigateur ou de tous les usages.
 
+## Compatibilité multi-moteur
+
+Le workflow navigateur est étendu à trois moteurs Playwright : Chromium, Firefox et WebKit. Le même audit des vues, des captures desktop/mobile, des auto-tests intégrés et des parcours de cours s'exécute avec chacun. Cette couverture automatise une vérification multi-moteur, mais ne remplace pas un essai manuel sur Safari macOS/iOS ni sur des appareils réels.
+
 ## Vérifications restant à approfondir
 
 | Domaine | Travail restant |
