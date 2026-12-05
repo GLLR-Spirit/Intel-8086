@@ -112,7 +112,7 @@ function contrast(a, b) {
           const large = fontSize >= 24 || (fontSize >= 18.66 && (style.fontWeight === "bold" || Number(style.fontWeight) >= 700));
           result.push({
             tag: el.tagName.toLowerCase(),
-            text: node.nodeValue.trim().replace(/\\s+/g, " ").slice(0, 100),
+            text: node.nodeValue.trim().replace(/\s+/g, " ").slice(0, 100),
             color,
             large,
             fontSize,
