@@ -9,7 +9,7 @@ function test(name,fn){try{fn();passed++;console.log("PASS "+name);}catch(e){fai
 function phys(seg,off){return (((seg&65535)<<4)+(off&65535))&0xfffff;}
 function byte(st,seg,off,v,label){assert.equal(st.mem[phys(seg,off)],v,label);}
 function word(st,seg,off,v,label){byte(st,seg,off,v&255,label+" low");byte(st,seg,(off+1)&65535,(v>>8)&255,label+" high");}
-function both(source){const a=api.assemble(source),bytes=Array.from(a.bytes),s=api.execute(source),b=api.binary(bytes,0,0,{});assert.ok(!s.error,"source "+s.error);assert.ok(!b.error,"binary "+b.error);return {s,b,bytes};}
+function both(source){const a=api.assemble(source),bytes=Array.from(a.bytes),s=api.execute(source),b=api.binary(bytes,0,0,{});assert.ok(!s.error,"source "+s.error);assert.ok(!b.error,"binary "+b.error);return {s,b,bytes,a};}
 const cases=[
  ["REP MOVSW transfers two words",[
  "MOV AX,1000h","MOV DS,AX","MOV AX,2000h","MOV ES,AX","MOV SI,0100h","MOV DI,0200h",
@@ -38,7 +38,10 @@ const cases=[
 for(const [name,lines,verify] of cases)test(name+" (source + binary)",()=>{
  const {s,b,bytes}=both(lines.join("\n"));
  const expectedPrefix=name.startsWith("REPNE")?0xF2:0xF3;
- assert.ok(bytes.includes(expectedPrefix),expectedPrefix===0xF2?"REPNE prefix (F2h) must be emitted":"REP/REPE prefix (F3h) must be emitted");
+ const repeatLine=lines.find(line=>/^(?:REP|REPE|REPNE)\\s+(?:MOVS|LODS|STOS|CMPS|SCAS)[BW]$/i.test(line));
+ const encoded=a.rows.find(row=>row.instruction.trim().toUpperCase()===repeatLine.toUpperCase());
+ assert.ok(encoded,"assembled repeated-string instruction row exists");
+ assert.equal(encoded.bytes[0],expectedPrefix,expectedPrefix===0xF2?"REPNE prefix is attached to the targeted instruction":"REP/REPE prefix is attached to the targeted instruction");
  for(const st of [s,b])verify(st);
 });
 test("REP LODSB with CX=0 leaves AL, SI and CX unchanged",()=>{
@@ -89,7 +92,10 @@ const directionCases=[
 for(const [name,lines,verify] of directionCases)test(name+" (source + binary)",()=>{
  const {s,b,bytes}=both(lines.join("\n"));
  const expectedPrefix=name.startsWith("REPNE")?0xF2:0xF3;
- assert.ok(bytes.includes(expectedPrefix),expectedPrefix===0xF2?"REPNE prefix (F2h) must be emitted":"REP/REPE prefix (F3h) must be emitted");
+ const repeatLine=lines.find(line=>/^(?:REP|REPE|REPNE)\\s+(?:MOVS|LODS|STOS|CMPS|SCAS)[BW]$/i.test(line));
+ const encoded=a.rows.find(row=>row.instruction.trim().toUpperCase()===repeatLine.toUpperCase());
+ assert.ok(encoded,"assembled repeated-string instruction row exists");
+ assert.equal(encoded.bytes[0],expectedPrefix,expectedPrefix===0xF2?"REPNE prefix is attached to the targeted instruction":"REP/REPE prefix is attached to the targeted instruction");
  for(const st of [s,b]){verify(st);assert.equal(st.flags.DF,1,"DF remains set after string operation");}
 });
 
@@ -115,8 +121,10 @@ const segmentRepeatCases=[
 ];
 for(const [name,lines,verify] of segmentRepeatCases)test(name+" (source + binary)",()=>{
  const {s,b,bytes}=both(lines.join("\n"));
- assert.ok(bytes.includes(0x36),"SS segment override prefix (36h) must be emitted");
- assert.ok(bytes.includes(0xF3),"REP/REPE prefix (F3h) must be emitted");
+ const repeatedLine=lines.find(line=>/^SS:\\s+REP(?:E)?\\s+/i.test(line));
+ const encoded=a.rows.find(row=>row.instruction.trim().toUpperCase()===repeatedLine.toUpperCase());
+ assert.ok(encoded,"assembled SS-prefixed repeated-string row exists");
+ assert.deepEqual(Array.from(encoded.bytes.slice(0,2)),[0x36,0xF3],"SS and REP prefixes are attached to the targeted instruction in order");
  for(const st of [s,b]){verify(st);assert.equal(st.flags.DF,1,"DF remains set after combined prefixes");}
 });
 console.log("8086 repeated string segment-interaction audit: "+segmentRepeatCases.length+" scenarios.");
