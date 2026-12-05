@@ -247,6 +247,8 @@ jobs:
           exit 1
       - name: Run full desktop and mobile browser audit
         run: BROWSER=chromium node tests/level3-browser-audit.cjs
+      - name: Capture throttled mobile performance diagnostic baseline
+        run: node tests/performance-baseline.cjs
       - name: Run full Firefox browser audit
         run: BROWSER=firefox node tests/level3-browser-audit.cjs
       - name: Run full WebKit browser audit
