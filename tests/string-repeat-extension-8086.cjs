@@ -37,7 +37,8 @@ const cases=[
 ];
 for(const [name,lines,verify] of cases)test(name+" (source + binary)",()=>{
  const {s,b,bytes}=both(lines.join("\n"));
- const expectedPrefix=name.startsWith("REPNE")?0xF2:0xF3;\n assert.ok(bytes.includes(expectedPrefix),expectedPrefix===0xF2?"REPNE prefix (F2h) must be emitted":"REP/REPE prefix (F3h) must be emitted");
+ const expectedPrefix=name.startsWith("REPNE")?0xF2:0xF3;
+ assert.ok(bytes.includes(expectedPrefix),expectedPrefix===0xF2?"REPNE prefix (F2h) must be emitted":"REP/REPE prefix (F3h) must be emitted");
  for(const st of [s,b])verify(st);
 });
 test("REP LODSB with CX=0 leaves AL, SI and CX unchanged",()=>{
