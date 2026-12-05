@@ -199,6 +199,8 @@ jobs:
         run: node tests/source-multi-segment-8086.cjs
       - name: Run 8086 LOCK prefix and repeated string tests
         run: node tests/lock-prefix-8086.cjs
+      - name: Run negative binary prefix decoding and execution audit
+        run: node tests/prefix-negative-binary-8086.cjs
       - name: Run all ten 8086 string instruction audits
         run: node tests/string-instructions-8086.cjs
       - name: Run direct far JMP tests
