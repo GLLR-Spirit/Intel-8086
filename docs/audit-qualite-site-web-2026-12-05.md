@@ -188,3 +188,27 @@ L'inspection de `index.html` confirme la présence de `title`, `description`, `o
 5. Tester les trois références PDF depuis un contrôle HTTP indépendant et consigner les codes de réponse, redirections et types MIME.
 
 La PR reste en brouillon ; aucune fusion vers `main` et aucun déploiement n'ont été effectués.
+
+## Validation finale du commit abb f8f0 — workflow 47560573595
+
+Le commit réellement contrôlé est `abbf8f004b5f4b41c7588cf8aa567ce88e1e0121`. Le workflow GitHub Actions **47560573595** est terminé avec la conclusion **success** : les trois jobs sont réussis.
+
+- `simulator-smoke-tests` : succès.
+- `course-browser-audit` : succès.
+- `Certification intégrale EX01–EX48` : succès.
+- Le job navigateur a terminé l'audit Chromium desktop/mobile, Firefox et WebKit, le diagnostic de performance mobile, axe-core, les parcours clavier, l'éditeur et les outils.
+- Les scénarios de démonstration XLAT, XCHG, LEA, LDS/LES et CALL/RETF ont été exécutés par les contrôles réels du navigateur.
+- L'artefact `intel8086-course-browser-audit` a été produit (13 057 789 octets).
+
+### Limites d'accessibilité à conserver
+
+Le journal détaillé de ce workflow confirme **0 violation axe-core, 0 nœud affecté et aucune erreur JavaScript** sur les six vues scannées. Le contrôle `color-contrast` reste cependant classé « incomplete » et contient de nombreux sélecteurs (texte, titres, boutons, éléments d'état, liens et composants générés). Il ne faut donc pas transformer le résultat automatique en affirmation de conformité WCAG. Une revue de contraste calculée et manuelle, les lecteurs d'écran et les appareils réels restent nécessaires. Le contraste des numéros de ligne de l'éditeur, lui, est mesuré séparément à 5,86:1.
+
+### État de la livraison
+
+- PR **#47** : ouverte, en brouillon, état GitHub `mergeable` propre.
+- Branche : `improve/website-quality-2026-12-05`.
+- Commit contrôlé : `abbf8f004b5f4b41c7588cf8aa567ce88e1e0121`.
+- Base `main) inchangée ; aucune fusion et aucun déploiement n'ont été déclenchés.
+
+Les validations automatisées prévues pour cette branche sont vertes. Les travaux de publication (URL effective, compression HTTP, canonical, og:url, og:image), la vérification des PDF externes et les essais manuels d'accessibilité restent ouverts.
