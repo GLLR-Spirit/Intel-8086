@@ -10,7 +10,7 @@ function test(name,fn){try{fn();passed++;console.log("PASS "+name);}catch(e){fai
 function physical(seg,off){return (((seg&65535)<<4)+(off&65535))&0xfffff;}
 function byte(state,seg,off,value,label){assert.equal(state.mem[physical(seg,off)],value,label);}
 function word(state,seg,off,value,label){byte(state,seg,off,value&255,label+" low");byte(state,seg,(off+1)&65535,(value>>8)&255,label+" high");}
-function both(source){const a=api.assemble(source),bytes=Array.from(a.bytes),s=api.execute(source),b=api.binary(bytes,0,0,{});assert.ok(!s.error,"source: "+s.error);assert.ok(!b.error,"binary: "+b.error);assert.equal(s.execution.mode,"binary-offset");assert.equal(b.execution.mode,"dynamic-binary");return {s,b,bytes};}
+function both(source){const a=api.assemble(source),bytes=Array.from(a.bytes),s=api.execute(source),b=api.binary(bytes,0,0,{});assert.ok(!s.error,"source: "+s.error);assert.ok(!b.error,"binary: "+b.error);assert.equal(s.execution.mode,"binary-offset");assert.equal(b.execution.mode,"dynamic-binary");return {s,b,bytes,a};}
 const segments=["DS","ES","SS","CS"];
 const sourceOps=[
  ["MOVSB","MOV BYTE PTR","5Ah",8],
@@ -33,7 +33,9 @@ for(const seg of segments)for(const [mnemonic,move,value,bits] of sourceOps){
    "HLT"
   ].join("\n");
   const {s,b,bytes}=both(src);
-  assert.ok(bytes.includes(({DS:0x3E,ES:0x26,SS:0x36,CS:0x2E})[seg]),"segment prefix emitted");
+  const encoded=a.rows.find(row=>row.instruction.trim().toUpperCase()===(seg+": "+mnemonic).toUpperCase());
+  assert.ok(encoded,"assembled row for "+seg+": "+mnemonic+" exists");
+  assert.equal(encoded.bytes[0],({DS:0x3E,ES:0x26,SS:0x36,CS:0x2E})[seg],"segment override is the first byte of the targeted instruction");
   for(const st of [s,b]){
    if(mnemonic==="MOVSB")byte(st,0x2000,0x0600,0x5A,seg+" MOVSB destination");
    if(mnemonic==="MOVSW")word(st,0x2000,0x0600,0x5A6B,seg+" MOVSW destination");
@@ -59,7 +61,9 @@ for(const seg of segments)for(const mnemonic of ["STOSB","STOSW","SCASB","SCASW"
    "HLT"
   ].join("\n");
   const {s,b,bytes}=both(src);
-  assert.ok(bytes.includes(({DS:0x3E,ES:0x26,SS:0x36,CS:0x2E})[seg]),"segment prefix emitted");
+  const encoded=a.rows.find(row=>row.instruction.trim().toUpperCase()===(seg+": "+mnemonic).toUpperCase());
+  assert.ok(encoded,"assembled row for "+seg+": "+mnemonic+" exists");
+  assert.equal(encoded.bytes[0],({DS:0x3E,ES:0x26,SS:0x36,CS:0x2E})[seg],"segment override is the first byte of the targeted instruction");
   for(const st of [s,b]){
    if(mnemonic.startsWith("STOS")){
     if(isWord)word(st,0x2000,0x0600,0x5A6B,seg+" STOSW remains ES");
