@@ -45,5 +45,52 @@ test("REP LODSB with CX=0 leaves AL, SI and CX unchanged",()=>{
  const {s,b}=both(["MOV AX,1000h","MOV DS,AX","MOV SI,0100h","MOV AL,5Ah","MOV CX,0","REP LODSB","HLT"].join("\n"));
  for(const st of [s,b]){assert.equal(st.reg.AX&255,0x5A);assert.equal(st.reg.SI,0x0100);assert.equal(st.reg.CX,0);}
 });
+
+const directionCases=[
+ ["REP MOVSB with DF=1",[
+  "MOV AX,1000h","MOV DS,AX","MOV AX,2000h","MOV ES,AX","MOV SI,0101h","MOV DI,0201h",
+  "MOV BYTE PTR [0101h],11h","MOV BYTE PTR [0100h],22h","MOV CX,2","STD","REP MOVSB","HLT"
+ ],st=>{byte(st,0x2000,0x0201,0x11,"MOVSB high");byte(st,0x2000,0x0200,0x22,"MOVSB low");assert.equal(st.reg.SI,0x00FF);assert.equal(st.reg.DI,0x01FF);assert.equal(st.reg.CX,0);}],
+ ["REP MOVSW with DF=1",[
+  "MOV AX,1000h","MOV DS,AX","MOV AX,2000h","MOV ES,AX","MOV SI,0102h","MOV DI,0202h",
+  "MOV WORD PTR [0102h],1122h","MOV WORD PTR [0100h],3344h","MOV CX,2","STD","REP MOVSW","HLT"
+ ],st=>{word(st,0x2000,0x0202,0x1122,"MOVSW high");word(st,0x2000,0x0200,0x3344,"MOVSW low");assert.equal(st.reg.SI,0x00FE);assert.equal(st.reg.DI,0x01FE);assert.equal(st.reg.CX,0);}],
+ ["REP LODSB with DF=1",[
+  "MOV AX,1000h","MOV DS,AX","MOV SI,0101h","MOV BYTE PTR [0101h],11h","MOV BYTE PTR [0100h],22h","MOV CX,2","STD","REP LODSB","HLT"
+ ],st=>{assert.equal(st.reg.AX&255,0x22);assert.equal(st.reg.SI,0x00FF);assert.equal(st.reg.CX,0);}],
+ ["REP LODSW with DF=1",[
+  "MOV AX,1000h","MOV DS,AX","MOV SI,0102h","MOV WORD PTR [0102h],1122h","MOV WORD PTR [0100h],3344h","MOV CX,2","STD","REP LODSW","HLT"
+ ],st=>{assert.equal(st.reg.AX,0x3344);assert.equal(st.reg.SI,0x00FE);assert.equal(st.reg.CX,0);}],
+ ["REP STOSB with DF=1",[
+  "MOV AX,2000h","MOV ES,AX","MOV DI,0201h","MOV AL,5Ah","MOV CX,2","STD","REP STOSB","HLT"
+ ],st=>{byte(st,0x2000,0x0201,0x5A,"STOSB high");byte(st,0x2000,0x0200,0x5A,"STOSB low");assert.equal(st.reg.DI,0x01FF);assert.equal(st.reg.CX,0);}],
+ ["REP STOSW with DF=1",[
+  "MOV AX,2000h","MOV ES,AX","MOV DI,0202h","MOV AX,5A6Bh","MOV CX,2","STD","REP STOSW","HLT"
+ ],st=>{word(st,0x2000,0x0202,0x5A6B,"STOSW high");word(st,0x2000,0x0200,0x5A6B,"STOSW low");assert.equal(st.reg.DI,0x01FE);assert.equal(st.reg.CX,0);}],
+ ["REPE CMPSB with DF=1 stops at second byte",[
+  "MOV AX,1000h","MOV DS,AX","MOV AX,2000h","MOV ES,AX","MOV SI,0101h","MOV DI,0201h",
+  "MOV BYTE PTR [0101h],11h","MOV BYTE PTR [0100h],22h","MOV BYTE PTR ES:[0201h],11h","MOV BYTE PTR ES:[0200h],33h",
+  "MOV CX,2","STD","REPE CMPSB","HLT"
+ ],st=>{assert.equal(st.reg.CX,0);assert.equal(st.reg.SI,0x00FF);assert.equal(st.reg.DI,0x01FF);assert.equal(st.flags.ZF,0);}],
+ ["REPE CMPSW with DF=1 stops at second word",[
+  "MOV AX,1000h","MOV DS,AX","MOV AX,2000h","MOV ES,AX","MOV SI,0102h","MOV DI,0202h",
+  "MOV WORD PTR [0102h],1111h","MOV WORD PTR [0100h],2222h","MOV WORD PTR ES:[0202h],1111h","MOV WORD PTR ES:[0200h],3333h",
+  "MOV CX,2","STD","REPE CMPSW","HLT"
+ ],st=>{assert.equal(st.reg.CX,0);assert.equal(st.reg.SI,0x00FE);assert.equal(st.reg.DI,0x01FE);assert.equal(st.flags.ZF,0);}],
+ ["REPNE SCASB with DF=1 stops at lower byte match",[
+  "MOV AX,2000h","MOV ES,AX","MOV DI,0201h","MOV BYTE PTR ES:[0201h],11h","MOV BYTE PTR ES:[0200h],5Ah",
+  "MOV AL,5Ah","MOV CX,2","STD","REPNE SCASB","HLT"
+ ],st=>{assert.equal(st.reg.CX,0);assert.equal(st.reg.DI,0x01FF);assert.equal(st.flags.ZF,1);}],
+ ["REPNE SCASW with DF=1 stops at lower word match",[
+  "MOV AX,2000h","MOV ES,AX","MOV DI,0202h","MOV WORD PTR ES:[0202h],1111h","MOV WORD PTR ES:[0200h],5A6Bh",
+  "MOV AX,5A6Bh","MOV CX,2","STD","REPNE SCASW","HLT"
+ ],st=>{assert.equal(st.reg.CX,0);assert.equal(st.reg.DI,0x01FE);assert.equal(st.flags.ZF,1);}]
+];
+for(const [name,lines,verify] of directionCases)test(name+" (source + binary)",()=>{
+ const {s,b,bytes}=both(lines.join("\\n"));
+ assert.ok(bytes.includes(0xF3),"REP/REPE prefix (F3h) must be emitted");
+ for(const st of [s,b]){verify(st);assert.equal(st.flags.DF,1,"DF remains set after string operation");}
+});
+
 console.log("8086 repeated string extension audit: "+passed+"/"+(passed+failed)+" tests passed.");
 if(failed)process.exit(1);
