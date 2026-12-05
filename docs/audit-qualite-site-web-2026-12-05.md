@@ -24,11 +24,12 @@ Audit du site statique Intel 8086 Lab, à partir de la branche `improve/website-
 
 ## Contrôles exécutés
 
-Les contrôles suivants ont réussi sur le commit `7bb2ee4cd67cb96deb44d1811fe53b9b4aa47dcd`, workflow GitHub Actions **47520406068** :
+Les contrôles suivants ont réussi sur le commit `4f6a1bb7ad3b9bcfa76a3258fe66c2a8657e9b9d`, workflow GitHub Actions **47520695137** :
 
 - `simulator-smoke-tests` : réussite.
-- `course-browser-audit` : réussite.
+- `course-browser-audit` : réussite sous Chromium, Firefox et WebKit.
 - `Certification intégrale EX01–EX48` : réussite.
+- Auto-tests intégrés dans chaque moteur : 378/378, sans échec.
 - Noms accessibles des contrôles, ordre clavier naturel et navigation clavier.
 - Contrôle responsive des vues principales à 320, 390, 768 et 1280 px.
 - Ergonomie de l'éditeur : numéros de ligne, métriques, sauvegarde locale, indentation, raccourcis clavier et exécution.
@@ -41,13 +42,15 @@ Les contrôles suivants ont réussi sur le commit `7bb2ee4cd67cb96deb44d1811fe53
 
 ## Compatibilité multi-moteur
 
-Le workflow navigateur est étendu à trois moteurs Playwright : Chromium, Firefox et WebKit. Le même audit des vues, des captures desktop/mobile, des auto-tests intégrés et des parcours de cours s'exécute avec chacun. Cette couverture automatise une vérification multi-moteur, mais ne remplace pas un essai manuel sur Safari macOS/iOS ni sur des appareils réels. La première exécution de cette matrice est en attente de validation CI.
+Le workflow navigateur exécute le même audit Playwright sous Chromium, Firefox et WebKit. La matrice a réussi dans le workflow **47520695137** : les trois exécutions ont terminé sans échec, avec 378/378 auto-tests intégrés réussis par moteur. Les scénarios couvrent notamment navigation clavier, cours, exercices, démonstrations, éditeur, outils, sauvegardes, restauration et projets. Cette couverture automatise une vérification multi-moteur, mais ne remplace pas un essai manuel sur Safari macOS/iOS ni sur des appareils réels.
 
 ## Vérifications restant à approfondir
 
 | Domaine | Travail restant |
 |---|---|
-| Compatibilité navigateurs | Audit automatisé désormais exécuté sous Chromium, Firefox et WebKit ; reste à effectuer une vérification manuelle sur Safari macOS/iOS et appareils réels |
+| Compatibilité navigateurs | Audit automatisé Chromium, Firefox et WebKit réussi ; reste à effectuer une vérification manuelle sur Safari macOS/iOS et appareils réels |
+| CI / dépendances | Le workflow passe, mais les journaux signalent la dépréciation de Node.js 20 pour certaines actions GitHub et des avertissements Node sur `punycode` et `url.parse` ; planifier leur mise à niveau après vérification de compatibilité |
+| Références externes | Le PDF PUCRS est reconnu comme document PDF de 208 pages ; l'outil de consultation n'a pas pu vérifier les deux autres PDF externes. Les trois liens GitHub de documentation existent bien sur `main` ; la disponibilité des PDF reste à confirmer par un test HTTP indépendant |
 | Lecteurs d'écran | Effectuer une revue manuelle avec lecteurs d'écran et navigation vocale |
 | Contraste | Mesurer systématiquement les contrastes de tous les états et composants générés, selon WCAG |
 | Performance | Mesurer LCP, INP et CLS sur appareils modestes et connexions lentes ; établir un budget de performance |
