@@ -44,6 +44,30 @@ Les contrôles suivants ont réussi sur le commit `4f6a1bb7ad3b9bcfa76a3258fe66c
 
 Le workflow navigateur exécute le même audit Playwright sous Chromium, Firefox et WebKit. La matrice a réussi dans le workflow **47520695137** : les trois exécutions ont terminé sans échec, avec 378/378 auto-tests intégrés réussis par moteur. Les scénarios couvrent notamment navigation clavier, cours, exercices, démonstrations, éditeur, outils, sauvegardes, restauration et projets. Cette couverture automatise une vérification multi-moteur, mais ne remplace pas un essai manuel sur Safari macOS/iOS ni sur des appareils réels.
 
+## Premiers résultats des diagnostics (workflow 47522695514)
+
+L'artefact de performance a été récupéré et lu :
+- Profil simulé : 390×844, CPU 4×, latence 150 ms, débit descendant 200 KiB/s.
+- Réponse initiale : 153 ms ; `DOMContentLoaded` : 3 831 ms ; `load` : 3 833 ms.
+- LCP observé : 340 ms ; CLS observé : 0 ; plus longue tâche observée : 93 ms.
+- Document transféré : 722 403 octets, dont 722 103 octets de corps.
+- Aucune erreur JavaScript non interceptée.
+
+Ces chiffres proviennent d'une exécution CI unique et ne représentent pas des mesures terrain. Le LCP est observé tôt alors que `DOMContentLoaded` est tardif ; il faut examiner la séquence d'initialisation et répéter les mesures avant de conclure à un goulot précis.
+
+L'audit axe-core a trouvé 8 violations par vue agrégée, affectant 14 nœuds :
+- Région non nommée pour le hero et le sélecteur de mode, répétée dans les six vues.
+- Un niveau de titre sauté dans le bloc de réponse argumentée des exercices.
+- Une zone défilante ASCII sans accès clavier.
+
+Correctifs ajoutés sur la branche :
+- Hero et choix du mode convertis en régions nommées.
+- Titre de réponse argumentée remonté de `h4` à `h3`.
+- Zone ASCII dotée de `role=region`, d'un nom accessible et de `tabindex=0`.
+- Assertions structurelles ajoutées pour empêcher les régressions.
+
+Le prochain workflow doit confirmer que ces violations ont disparu. L'artefact axe initial reste conservé dans l'historique CI.
+
 ## Vérifications restant à approfondir
 
 | Domaine | Travail restant |
@@ -54,7 +78,7 @@ Le workflow navigateur exécute le même audit Playwright sous Chromium, Firefox
 | Accessibilité automatisée | Un diagnostic axe-core est ajouté sur les six vues principales (cours, éditeur, références, exercices, projets, outils), avec règles WCAG 2.0/2.1 A/AA et bonnes pratiques. L'artefact `artifacts/accessibility-axe-audit.json` recense les violations, éléments concernés et contrôles incomplets. Cette première passe est diagnostique ; les résultats doivent être triés et corrigés avant de définir des seuils bloquants. |
 | Lecteurs d'écran | Effectuer une revue manuelle avec lecteurs d'écran et navigation vocale ; axe-core ne remplace pas cette vérification |
 | Contraste | Mesurer systématiquement les contrastes de tous les états et composants générés, selon WCAG |
-| Performance | Un diagnostic Playwright est ajouté dans `tests/performance-baseline.cjs` : viewport 390×844, CPU ralenti 4×, latence 150 ms et débit descendant 200 KiB/s. Il relève Navigation Timing, LCP, CLS, tâches longues, nombre de ressources et octets transférés ; l'artefact `artifacts/performance-baseline.json` sera joint à la CI. Ce premier passage est diagnostique, sans seuil de réussite Core Web Vitals, car une seule mesure CI ne représente pas les utilisateurs réels. INP réel et données terrain restent à collecter. |
+| Performance | Un diagnostic Playwright est ajouté dans `tests/performance-baseline.cjs` : viewport 390×844, CPU ralenti 4×, latence 150 ms et débit descendant 200 KiB/s. Il relève Navigation Timing, LCP, CLS, tâches longues, durée des événements utilisateur après une interaction réelle, nombre de ressources et octets transférés ; l'artefact `artifacts/performance-baseline.json` sera joint à la CI. Ce premier passage est diagnostique, sans seuil de réussite Core Web Vitals, car une seule mesure CI ne représente pas les utilisateurs réels. INP réel et données terrain restent à collecter. |
 | Référencement | Vérifier l'URL canonique réellement publiée, l'indexabilité et les aperçus sociaux sur la version hébergée |
 | Liens externes | Vérifier périodiquement la disponibilité des manuels et références externes |
 | Stockage local | Compléter les tests de quota, navigation privée et récupération après interruption sur plusieurs moteurs |
