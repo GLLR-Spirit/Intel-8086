@@ -905,7 +905,7 @@ Les suites `modrm-matrix`, `group-opcodes` et `operand-constraints` complètent 
 Les 5 120 formes directionnelles, 480 formes immédiates et dix variantes accumulateur sont vérifiées contre leurs octets attendus ; les extensions de groupe et champs ModR/M sont couvertes par `alu-forms-8086.cjs` et `modrm-matrix.cjs`. Statut assembleur : Oui pour les quatre instructions.
 
 
-### 16.32 Préfixes de segment sur les dix instructions de chaîne
+### 16.29 Préfixes de segment sur les dix instructions de chaîne
 
 Le nouveau test tests/string-segment-overrides-8086.cjs ajoute une matrice source/binaire des préfixes de segment sur les dix formes de chaîne byte/word.
 
