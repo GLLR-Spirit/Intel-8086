@@ -201,6 +201,8 @@ jobs:
         run: node tests/lock-prefix-8086.cjs
       - name: Run all ten 8086 string instruction audits
         run: node tests/string-instructions-8086.cjs
+      - name: Extend repeated 8086 string instruction execution matrix
+        run: node tests/string-repeat-extension-8086.cjs
       - name: Run direct far JMP tests
         run: node tests/jmp-far-8086.cjs
       - name: Run indirect far JMP eight-mode tests
