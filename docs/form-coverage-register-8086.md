@@ -903,3 +903,34 @@ Les suites `modrm-matrix`, `group-opcodes` et `operand-constraints` complètent 
 ### 16.28 ADD / ADC / SUB / SBB — validation assembleur
 
 Les 5 120 formes directionnelles, 480 formes immédiates et dix variantes accumulateur sont vérifiées contre leurs octets attendus ; les extensions de groupe et champs ModR/M sont couvertes par `alu-forms-8086.cjs` et `modrm-matrix.cjs`. Statut assembleur : Oui pour les quatre instructions.
+
+
+
+### 16.31 Préfixes 8086 — matrice de preuves et limites (5 décembre 2026)
+
+Cette section rapproche les preuves existantes pour les préfixes de segment, LOCK et répétition. Elle décrit les combinaisons effectivement testées ; elle ne prétend pas fournir le produit cartésien exhaustif de tous les préfixes avec les 93 entrées de l'inventaire.
+
+| Domaine | Preuves disponibles | Portée établie |
+|---|---|---|
+| Overrides ES/CS/SS/DS | `tests/alu-prefix-interactions-8086.cjs` | 5 opérations (ADD, ADC, SBB, SUB, CMP) × 4 segments × 2 directions mémoire, soit 40 scénarios source/binaire ; octets, désassemblage et sélection du segment vérifiés. |
+| Overrides sur instructions arithmétiques et logiques | `tests/alu-forms-8086.cjs`, `tests/logical-ops-8086.cjs`, `tests/mul-div-segment-selection-8086.cjs`, `tests/unary-arithmetic-prefix-8086.cjs` | Matrices ciblées documentées dans les sections propres à chaque famille ; elles couvrent plusieurs tailles, formes mémoire et chemins source/binaire. Les résultats ne doivent pas être additionnés comme s'il s'agissait de combinaisons uniques. |
+| Overrides sur transferts et chaînes | `tests/mov-forms-8086.cjs`, `tests/string-instructions-8086.cjs` | MOV dispose de cas dédiés de sélection de segment ; les tests de chaînes vérifient notamment CS comme segment source pour MOVSB, LODSB et CMPSB, avec ES:DI conservé comme destination pour les opérations concernées. |
+| REP / REPE / REPNE | `tests/string-instructions-8086.cjs` | REP MOVSB vérifie CX, les index, la mémoire et la préservation des FLAGS ; REPE CMPSB s'arrête à la première différence ; REPNE SCASB s'arrête à l'égalité ; CX=0 ne déclenche aucune itération. |
+| LOCK | `tests/lock-prefix-8086.cjs`, `tests/alu-prefix-interactions-8086.cjs` | Vérification de l'encodage/désassemblage et de l'exécution logicielle de LOCK INC AX, LOCK REP MOVSB, ainsi que de LOCK sur ADD/ADC/SBB/SUB mémoire. Le test ne démontre ni signal électrique LOCK, ni exclusion du bus, ni atomicité physique. |
+| Préfixes répétés et séquences invalides | `parseProgram` (source), `disassembleBytes` (binaire), `tests/alu-prefix-interactions-8086.cjs` | Le parseur source rejette les répétitions de LOCK, de REP et d'override de segment ; les tests ALU rejettent les overrides dupliqués et les séquences REP/LOCK devant une opération ALU non-chaîne. Le désassembleur détecte les répétitions d'une même classe de préfixe et les préfixes isolés. |
+
+**Règles de lecture des preuves :**
+- Les octets de segment sont 26h (ES), 2Eh (CS), 36h (SS) et 3Eh (DS). Le segment par défaut reste DS, sauf les formes d'adressage utilisant BP qui sélectionnent SS ; un override remplace ce choix pour l'accès mémoire concerné.
+- Les préfixes F2h et F3h sont testés sur des instructions de chaîne. Pour CMPS/SCAS, les tests distinguent l'arrêt conditionné par ZF ; pour MOVS, LODS et STOS, CX commande la répétition.
+- Le test LOCK + REP confirme la composition logicielle des octets F0h F3h A4h et l'exécution de la chaîne dans le modèle. Il ne constitue pas une mesure de verrouillage de bus.
+- Le désassembleur conserve les préfixes reconnus et regroupe les octets dans la ligne décodée ; les cas de préfixes isolés ou répétés sont rejetés. Cela ne suffit pas à prouver que toutes les permutations de préfixes valides ou invalides sont conformes à chaque révision du manuel Intel.
+
+**Lacunes qui restent ouvertes :**
+1. Aucun balayage exhaustif n'a été établi pour toutes les permutations et répétitions croisées de préfixes segment/LOCK/REP, avec tous les opcodes et toutes les formes ModR/M.
+2. Les overrides ES, SS et DS sur chacune des dix instructions de chaîne ne sont pas tous démontrés par la suite de chaînes citée ; ses cas explicites de remplacement de segment source utilisent CS.
+3. Les rejets binaires de chaque préfixe devant chaque opcode non applicable ne forment pas encore une matrice indépendante complète.
+4. La sémantique électrique du signal LOCK, l'arbitrage du bus, l'atomicité observée par un autre maître, les cycles et les timings ne sont pas modélisés ni validés sur silicium.
+
+**Validation CI de rapprochement :** workflow [47429040304](https://github.com/GLLR-Spirit/Intel-8086/actions/runs/47429040304), déclenché pour le travail documentaire de rapprochement des formes : les trois jobs `simulator-smoke-tests`, `Certification intégrale EX01–EX48` et `course-browser-audit` ont terminé avec succès. Ce résultat valide les suites exécutées par ce workflow sur la branche concernée ; il ne transforme pas cette matrice ciblée en certification exhaustive des préfixes.
+
+**Statut :** preuves logicielles ciblées consolidées ; audit exhaustif des combinaisons de préfixes et équivalence matérielle toujours non établis. Aucun décompte global des instructions ou pourcentage de couverture n'est recalculé.
