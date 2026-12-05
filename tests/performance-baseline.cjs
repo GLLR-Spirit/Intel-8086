@@ -33,7 +33,15 @@ const { chromium } = require("playwright");
     } catch (_) {}
     try {
       new PerformanceObserver(list => {
-        for (const entry of l    try {
+        for (const entry of list.getEntries()) {
+          window.__performanceAudit.longTasks.push({
+            startTime: Math.round(entry.startTime),
+            duration: Math.round(entry.duration)
+          });
+        }
+      }).observe({ type: "longtask", buffered: true });
+    } catch (_) {}
+    try {
       new PerformanceObserver(list => {
         for (const entry of list.getEntries()) {
           window.__performanceAudit.eventTiming.push({
@@ -44,14 +52,6 @@ const { chromium } = require("playwright");
           });
         }
       }).observe({ type: "event", buffered: true, durationThreshold: 16 });
-    } catch (_) {}
-ist.getEntries()) {
-          window.__performanceAudit.longTasks.push({
-            startTime: Math.round(entry.startTime),
-            duration: Math.round(entry.duration)
-          });
-        }
-      }).observe({ type: "longtask", buffered: true });
     } catch (_) {}
   });
 
@@ -72,8 +72,10 @@ ist.getEntries()) {
   });
   assert.ok(response && response.ok(), "The page must load successfully under throttling");
   await page.waitForTimeout(2500);
+
   const firstLesson = page.locator('[data-lesson="0"]');
-  if (await firstLesson.count()) await firstLesson.click();
+  assert.equal(await firstLesson.count(), 1, "The first course chapter must be available for the interaction test");
+  await firstLesson.click();
   await page.waitForTimeout(150);
 
   const metrics = await page.evaluate(() => {
@@ -110,7 +112,7 @@ ist.getEntries()) {
   fs.mkdirSync(path.dirname(outputPath), { recursive: true });
   fs.writeFileSync(outputPath, JSON.stringify({
     profile: "390x844, 4x CPU slowdown, 150ms latency, 200KiB/s download",
-    note: "Diagnostic baseline only; no Core Web Vitals pass/fail threshold is inferred from this single CI run.",
+    note: "Diagnostic baseline only. Event Timing entries are laboratory observations, not field INP. No Core Web Vitals pass/fail threshold is inferred from a single CI run.",
     metrics,
     pageErrors
   }, null, 2) + "\n");
