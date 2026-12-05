@@ -3,7 +3,7 @@ const vm = require("node:vm");
 const assert = require("node:assert/strict");
 
 const html = fs.readFileSync("index.html", "utf8");
-const match = html.match(/<script>([\\s\\S]*?)<\\/script>/);
+const match = html.match(/<script>([\s\S]*?)<\/script>/);
 assert.ok(match, "inline application script must exist");
 
 const elements = new Map();
@@ -24,7 +24,7 @@ const injection = "\nglobalThis.__decodeBoundaryApi = {" +
   "\n decode: bytes => disassembleBytes(bytes, 1)," +
   "\n execute: (bytes, cs, ip, initialState) => executeBinary(bytes, cs, ip, initialState)" +
   "\n};\n})();\n";
-const instrumented = match[1].replace(/\\n\\}\\)\\(\\);\\s*$/, injection);
+const instrumented = match[1].replace(/\n\}\)\(\);\s*$/, injection);
 assert.notEqual(instrumented, match[1], "test API injection point must exist");
 vm.runInContext(instrumented, context, { timeout: 30000 });
 const api = context.__decodeBoundaryApi;
@@ -84,7 +84,7 @@ equal(repeatState.reg.DI, 0x0022, "REP advances DI");
 const crossing = [0x36, 0xA1, 0x10, 0x00, 0xF4];
 const decodedCrossing = api.decode(crossing);
 equal(decodedCrossing.rows[0].size, 4, "wrapped instruction decode size");
-check(/SS:\\[0010h\\]/.test(decodedCrossing.rows[0].instruction), "wrapped decode retains SS override");
+check(/SS:\[0010h\]/.test(decodedCrossing.rows[0].instruction), "wrapped decode retains SS override");
 const crossingState = api.execute(crossing, 0x1234, 0xFFFE, {
   reg: { SS: 0x3000 },
   mem: {
