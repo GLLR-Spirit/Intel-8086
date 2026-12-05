@@ -63,7 +63,7 @@ const undefinedCssVariables = [...new Set([...css.matchAll(/var\(--([\w-]+)/g)]
 assert.deepEqual(undefinedCssVariables, [], "Every referenced CSS custom property must be defined");
 
 const allButtons = [...html.matchAll(/<button\b([^>]*)>/gi)];
-const buttonsWithoutType = allButtons.filter(match => !/\btype\s*=\s*(?:["'](?:button|submit|reset)["']|(?:button|submit|reset)(?=\s|>))/i.test(match[1]));
+const buttonsWithoutType = allButtons.filter(match => !/\btype\s*=\s*(?:["'](?:button|submit|reset)["']|(?:button|submit|reset)(?=\s|$))/i.test(match[1]));
 assert.deepEqual(buttonsWithoutType.map(match => match[0]), [],
   "Every static and generated button must declare an explicit type");
 
