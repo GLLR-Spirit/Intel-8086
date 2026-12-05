@@ -3,7 +3,7 @@ const vm = require("node:vm");
 const assert = require("node:assert/strict");
 
 const html = fs.readFileSync("index.html", "utf8");
-const match = html.match(/<script>([\\s\\S]*?)<\\/script>/);
+const match = html.match(/<script>([\s\S]*?)<\/script>/);
 assert.ok(match, "application script is present");
 
 const elements = new Map();
@@ -20,11 +20,11 @@ const context = {
   console
 };
 vm.createContext(context);
-const injection = "\\nglobalThis.prefixNegativeApi = {" +
-  "\\n disassemble: bytes => disassembleBytes(bytes)," +
-  "\\n binary: bytes => executeBinary(bytes, 0, 0, {})" +
-  "\\n};\\n})();\\n";
-const instrumented = match[1].replace(/\\n\\}\\)\\(\\);\\s*$/, injection);
+const injection = "\nglobalThis.prefixNegativeApi = {" +
+  "\n disassemble: bytes => disassembleBytes(bytes)," +
+  "\n binary: bytes => executeBinary(bytes, 0, 0, {})" +
+  "\n};\n})();\n";
+const instrumented = match[1].replace(/\n\}\)\(\);\s*$/, injection);
 assert.notEqual(instrumented, match[1], "application IIFE instrumentation point exists");
 vm.runInContext(instrumented, context, { timeout: 30000 });
 const api = context.prefixNegativeApi;
