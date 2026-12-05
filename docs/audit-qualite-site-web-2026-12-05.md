@@ -19,7 +19,7 @@ Audit du site statique Intel 8086 Lab, à partir de la branche `improve/website-
 - Ajout d'une favicon SVG autonome intégrée au document : aucun fichier externe ni requête supplémentaire n'est nécessaire pour l'icône.
 - Renforcement du contraste des numéros de ligne de l'éditeur : le contraste mesuré passe de 3,75:1 à 5,86:1 sur leur fond réel, au-dessus du seuil WCAG AA de 4,5:1 pour du texte courant.
 - Ajout d'un test de non-régression calculant le contraste des numéros de ligne à partir des couleurs CSS réellement déclarées.
-- Le document HTML représente environ 710 Ko de texte. Cette taille justifie une mesure de performance dédiée avant toute tentative de découpage ou de minification ; aucune optimisation risquée n'est appliquée sans mesure comparative.
+- Mesure statique reproductible du fichier actuel : `index.html` = 722 103 octets, dont 666 855 octets de JavaScript inline (un seul bloc, environ 92 % du fichier) et 22 072 octets de CSS. Le script se trouve en fin de document. Cette mesure ne remplace pas LCP/INP/CLS ; elle établit une base avant toute séparation de bundles ou minification. Aucune optimisation risquée n'est appliquée sans mesures comparatives et tests hors ligne.
 - L'absence d'URL canonique et d'image Open Graph est maintenue comme point à traiter après confirmation de l'URL publique définitive ; aucune URL d'hébergement n'est inventée.
 
 ## Contrôles exécutés
@@ -49,7 +49,7 @@ Le workflow navigateur exécute le même audit Playwright sous Chromium, Firefox
 | Domaine | Travail restant |
 |---|---|
 | Compatibilité navigateurs | Audit automatisé Chromium, Firefox et WebKit réussi ; reste à effectuer une vérification manuelle sur Safari macOS/iOS et appareils réels |
-| CI / dépendances | Les actions GitHub ont été mises à jour vers `actions/checkout@v7.0.1`, `actions/setup-node@v7.2.0` et `actions/upload-artifact@v7.0.2`, dont les manifestes déclarent Node.js 24. La compatibilité doit être confirmée par la CI du commit contenant cette mise à niveau. Les avertissements `punycode` et `url.parse` proviennent des dépendances/outils Node et restent à tracer séparément. |
+| CI / dépendances | Les actions GitHub ont été mises à jour vers `actions/checkout@v7.0.1`, `actions/setup-node@v7.2.0` et `actions/upload-artifact@v7.0.2`, dont les manifestes déclarent Node.js 24. La CI du commit `44b09d7ccdee4bb14c859bad6af297e8451da64b` a réussi en 3/3 jobs. Les avertissements Node.js 20, `punycode` et `url.parse` observés dans les anciens journaux ne réapparaissent plus ; seul subsiste un message informatif de configuration Git sur le nom de branche par défaut. |
 | Références externes | Le PDF PUCRS est reconnu comme document PDF de 208 pages ; l'outil de consultation n'a pas pu vérifier les deux autres PDF externes. Les trois liens GitHub de documentation existent bien sur `main` ; la disponibilité des PDF reste à confirmer par un test HTTP indépendant |
 | Lecteurs d'écran | Effectuer une revue manuelle avec lecteurs d'écran et navigation vocale |
 | Contraste | Mesurer systématiquement les contrastes de tous les états et composants générés, selon WCAG |
@@ -65,4 +65,4 @@ Le workflow navigateur exécute le même audit Playwright sous Chromium, Firefox
 - PR maintenue en brouillon pendant la poursuite de l'audit.
 - `main` n'a pas été modifiée directement.
 - Aucun déploiement n'a été lancé.
-- Mise à niveau des actions CI vers les versions Node.js 24 : commit `fa82aa47549e694e0d129f30e64c03595188e5a8`, validation CI en attente au moment de la rédaction.
+- Mise à niveau des actions CI vers Node.js 24 : commits `fa82aa47549e694e0d129f30e64c03595188e5a8` et `44b09d7ccdee4bb14c859bad6af297e8451da64b`, validés par le workflow **47521868182** (3/3 jobs réussis).
