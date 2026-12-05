@@ -1,10 +1,13 @@
-const { chromium } = require("playwright");
+const { chromium, firefox, webkit } = require("playwright");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 
 (async () => {
-  const browser = await chromium.launch({ headless: true });
+  const engines = { chromium, firefox, webkit };
+  const engineName = process.env.BROWSER || "chromium";
+  assert.ok(engines[engineName], "Unsupported browser engine: " + engineName);
+  const browser = await engines[engineName].launch({ headless: true });
   const page = await browser.newPage();
   const errors = [];
   page.on("pageerror", e => errors.push(e.message));
