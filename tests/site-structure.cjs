@@ -6,7 +6,13 @@ const markup = html.split(/<script\b/i)[0];
 
 assert.match(markup, /<!doctype html>/i, "HTML5 doctype is required");
 assert.match(markup, /<html[^>]+lang=["']fr["']/i, "Document language must be declared as French");
-assert.match(markup, /name=["']viewport["']/i, "Responsive viewport metadata is required");
+
+assert.match(markup, /<title>Intel 8086 Lab/i, "A descriptive page title is required");
+assert.match(markup, /<meta name=["']description["'] content=["'][^"']{70,180}["']/i,
+  "A concise search description between 70 and 180 characters is required");
+assert.match(markup, /property=["']og:title["']/i, "Open Graph title metadata is required");
+assert.match(markup, /property=["']og:description["']/i, "Open Graph description metadata is required");
+assert.match(markup, /name=["']twitter:card["']/i, "Social card metadata is required");assert.match(markup, /name=["']viewport["']/i, "Responsive viewport metadata is required");
 assert.match(markup, /<main\b/i, "A main landmark is required");
 assert.match(markup, /<nav\b[^>]*aria-label=/i, "Primary navigation must have an accessible name");
 assert.match(markup, /<footer\b/i, "Footer landmark is required");
