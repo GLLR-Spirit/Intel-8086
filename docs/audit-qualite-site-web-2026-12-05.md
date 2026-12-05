@@ -14,7 +14,9 @@ Audit du site statique Intel 8086 Lab, à partir de la branche `improve/website-
 | Référencement / partage | Description générale et absence de métadonnées Open Graph/Twitter | Description enrichie et métadonnées de partage social |
 | Prévention des régressions | Les contrôles précédents n'étaient pas tous protégés par le test structurel | Assertions CI sur les tokens CSS, les types de boutons, les métadonnées et le focus de l'éditeur |
 
-## Corrections complémentaires de l'interface\n\n- Ajout d'une favicon SVG autonome intégrée au document : aucun fichier externe ni requête supplémentaire n'est nécessaire pour l'icône.\n- Le document HTML représente environ 710 Ko de texte. Cette taille justifie une mesure de performance dédiée avant toute tentative de découpage ou de minification ; aucune optimisation risquée n'est appliquée sans mesure comparative.\n- L'absence d'URL canonique et d'image Open Graph est maintenue comme point à traiter après confirmation de l'URL publique définitive ; aucune URL d'hébergement n'est inventée.\n\n## Contrôles exécutés
+## Corrections complémentaires de l'interface\n\n- Ajout d'une favicon SVG autonome intégrée au document : aucun fichier externe ni requête supplémentaire n'est nécessaire pour l'icône.
+- Renforcement du contraste des numéros de ligne de l'éditeur : le contraste mesuré passe de 3,75:1 à 5,86:1 sur leur fond réel, au-dessus du seuil WCAG AA de 4,5:1 pour du texte courant.
+- Ajout d'un test de non-régression calculant le contraste des numéros de ligne à partir des couleurs CSS réellement déclarées.\n- Le document HTML représente environ 710 Ko de texte. Cette taille justifie une mesure de performance dédiée avant toute tentative de découpage ou de minification ; aucune optimisation risquée n'est appliquée sans mesure comparative.\n- L'absence d'URL canonique et d'image Open Graph est maintenue comme point à traiter après confirmation de l'URL publique définitive ; aucune URL d'hébergement n'est inventée.\n\n## Contrôles exécutés
 
 Les contrôles suivants ont réussi sur le commit `740ee85581af1a842ebbee995453cbd81562383e`, workflow GitHub Actions **#2352** :
 
