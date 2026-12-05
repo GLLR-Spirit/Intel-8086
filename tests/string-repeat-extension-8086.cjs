@@ -1,0 +1,48 @@
+const fs=require("node:fs"),vm=require("node:vm"),assert=require("node:assert/strict");
+const html=fs.readFileSync("index.html","utf8"),match=html.match(/<script>([\s\S]*?)<\/script>/);assert.ok(match);
+const elements=new Map();function element(id){if(!elements.has(id))elements.set(id,{id,value:"",textContent:"",innerHTML:"",className:"",dataset:{},onclick:null,oninput:null,onchange:null});return elements.get(id);}
+const context={document:{getElementById:element,querySelectorAll:()=>[]},localStorage:{getItem:()=>null,setItem:()=>{},removeItem:()=>{}},console};vm.createContext(context);
+const injection="\nglobalThis.repeatStringAudit={assemble:s=>assembleProgram(s),execute:s=>executeAll(s),binary:(b,c,i,st)=>executeBinary(b,c,i,st)};\n})();\n";
+const instrumented=match[1].replace(/\n\}\)\(\);\s*$/,injection);assert.notEqual(instrumented,match[1]);vm.runInContext(instrumented,context,{timeout:30000});
+const api=context.repeatStringAudit;assert.ok(api);let passed=0,failed=0;
+function test(name,fn){try{fn();passed++;console.log("PASS "+name);}catch(e){failed++;console.error("FAIL "+name+": "+e.message);}}
+function phys(seg,off){return (((seg&65535)<<4)+(off&65535))&0xfffff;}
+function byte(st,seg,off,v,label){assert.equal(st.mem[phys(seg,off)],v,label);}
+function word(st,seg,off,v,label){byte(st,seg,off,v&255,label+" low");byte(st,seg,(off+1)&65535,(v>>8)&255,label+" high");}
+function both(source){const a=api.assemble(source),bytes=Array.from(a.bytes),s=api.execute(source),b=api.binary(bytes,0,0,{});assert.ok(!s.error,"source "+s.error);assert.ok(!b.error,"binary "+b.error);return {s,b,bytes};}
+const cases=[
+ ["REP MOVSW transfers two words",[
+ "MOV AX,1000h","MOV DS,AX","MOV AX,2000h","MOV ES,AX","MOV SI,0100h","MOV DI,0200h",
+ "MOV WORD PTR [SI],1234h","MOV WORD PTR [SI+2],5678h","MOV CX,2","CLD","REP MOVSW","HLT"],(st)=>{
+ word(st,0x2000,0x0200,0x1234,"MOVSW first");word(st,0x2000,0x0202,0x5678,"MOVSW second");assert.equal(st.reg.CX,0);assert.equal(st.reg.SI,0x0104);assert.equal(st.reg.DI,0x0204);}],
+ ["REP LODSB loads final byte and exhausts CX",[
+ "MOV AX,1000h","MOV DS,AX","MOV SI,0100h","MOV BYTE PTR [SI],11h","MOV BYTE PTR [SI+1],22h","MOV CX,2","CLD","REP LODSB","HLT"],(st)=>{
+ assert.equal(st.reg.AX&255,0x22);assert.equal(st.reg.CX,0);assert.equal(st.reg.SI,0x0102);}],
+ ["REP LODSW loads final word and exhausts CX",[
+ "MOV AX,1000h","MOV DS,AX","MOV SI,0100h","MOV WORD PTR [SI],1234h","MOV WORD PTR [SI+2],5678h","MOV CX,2","CLD","REP LODSW","HLT"],(st)=>{
+ assert.equal(st.reg.AX,0x5678);assert.equal(st.reg.CX,0);assert.equal(st.reg.SI,0x0104);}],
+ ["REP STOSB writes two bytes to ES:DI",[
+ "MOV AX,2000h","MOV ES,AX","MOV DI,0200h","MOV AL,6Ch","MOV CX,2","CLD","REP STOSB","HLT"],(st)=>{
+ byte(st,0x2000,0x0200,0x6C,"STOSB first");byte(st,0x2000,0x0201,0x6C,"STOSB second");assert.equal(st.reg.CX,0);assert.equal(st.reg.DI,0x0202);}],
+ ["REP STOSW writes two words to ES:DI",[
+ "MOV AX,2000h","MOV ES,AX","MOV DI,0200h","MOV AX,0BEEFh","MOV CX,2","CLD","REP STOSW","HLT"],(st)=>{
+ word(st,0x2000,0x0200,0xBEEF,"STOSW first");word(st,0x2000,0x0202,0xBEEF,"STOSW second");assert.equal(st.reg.CX,0);assert.equal(st.reg.DI,0x0204);}],
+ ["REPE CMPSW stops at first unequal word",[
+ "MOV AX,1000h","MOV DS,AX","MOV AX,2000h","MOV ES,AX","MOV SI,0100h","MOV DI,0200h",
+ "MOV WORD PTR [SI],1111h","MOV WORD PTR [SI+2],2222h","MOV WORD PTR ES:[DI],1111h","MOV WORD PTR ES:[DI+2],3333h","MOV CX,3","CLD","REPE CMPSW","HLT"],(st)=>{
+ assert.equal(st.reg.CX,1);assert.equal(st.reg.SI,0x0104);assert.equal(st.reg.DI,0x0204);assert.equal(st.flags.ZF,0);}],
+ ["REPNE SCASW stops when AX equals ES:DI",[
+ "MOV AX,2000h","MOV ES,AX","MOV DI,0200h","MOV WORD PTR ES:[DI],1111h","MOV WORD PTR ES:[DI+2],BEEFh","MOV WORD PTR ES:[DI+4],3333h","MOV AX,BEEFh","MOV CX,3","CLD","REPNE SCASW","HLT"],(st)=>{
+ assert.equal(st.reg.CX,1);assert.equal(st.reg.DI,0x0204);assert.equal(st.flags.ZF,1);}]
+];
+for(const [name,lines,verify] of cases)test(name+" (source + binary)",()=>{
+ const {s,b,bytes}=both(lines.join("\n"));
+ assert.ok(bytes.includes(0xF3),"REP prefix must be emitted");
+ for(const st of [s,b])verify(st);
+});
+test("REP LODSB with CX=0 leaves AL, SI and CX unchanged",()=>{
+ const {s,b}=both(["MOV AX,1000h","MOV DS,AX","MOV SI,0100h","MOV AL,5Ah","MOV CX,0","REP LODSB","HLT"].join("\n"));
+ for(const st of [s,b]){assert.equal(st.reg.AX&255,0x5A);assert.equal(st.reg.SI,0x0100);assert.equal(st.reg.CX,0);}
+});
+console.log("8086 repeated string extension audit: "+passed+"/"+(passed+failed)+" tests passed.");
+if(failed)process.exit(1);
