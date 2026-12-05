@@ -304,3 +304,31 @@ Les artefacts de cette exécution contiennent également un aller-retour de sauv
 - PR **#47** : ouverte, en brouillon, non fusionnée.
 - Branche : `improve/website-quality-2026-12-05`.
 - Aucun merge et aucun déploiement.
+
+
+## Cartographie structurelle du JavaScript monolithique
+
+Une nouvelle lecture statique du bloc JavaScript embarqué dans `index.html` a permis d'établir un premier découpage fonctionnel avant toute tentative de modularisation. Le fichier contient un seul bloc `<script>` de **655 424 caractères sur 2 666 lignes**, sans dépendance de script externe détectée lors de l'inspection précédente. L'inventaire lexical identifie **152 déclarations de fonctions** et **624 déclarations de variables** (comptage heuristique des déclarations visibles en début de ligne, pas un AST complet).
+
+| Zone indicative | Lignes du script | Responsabilité dominante |
+|---|---:|---|
+| 1 | 93–229 | Stockage local, validation/restauration des sauvegardes, navigation et statistiques du cours |
+| 2 | 230–479 | Rendu des leçons, contenu pédagogique, quiz et visuels de cours |
+| 3 | 480–776 | Affichage des registres, traces, pile et références d'instructions |
+| 4 | 777–1 154 | Métadonnées d'exercices, filtres, contrats de méthode, oracle de correction et rendu |
+| 5 | 1 155–1 321 | Validation des projets, formulaires, persistance et éditeur de code |
+| 6 | 1 322–1 515 | Primitives CPU/mémoire, validation et exécution d'instructions, encodage |
+| 7 | 1 517–1 681 | Assembleur, émission binaire, désassembleur et rapports d'encodage |
+| 8 | 1 682–2 666 | Rendu CPU, exécution, auto-tests intégrés et données d'audit pédagogique |
+
+### Risques et décision technique
+
+- Les responsabilités pédagogiques, de stockage, d'interface et de simulation sont regroupées dans le même script. Cela augmente le coût de maintenance et rend les régressions croisées plus difficiles à isoler.
+- L'inventaire lexical montre des noms locaux répétés (par exemple `value`, `raw`, `r`, `a`). Ce sont généralement des variables de portée locale ; ce comptage **ne démontre pas** de collision globale.
+- Deux déclarations nommées `renderLessons` apparaissent dans l'inventaire. Leur portée et leur effet réel doivent être déterminés par analyse syntaxique et inspection du contexte avant toute modification.
+- Les zones ci-dessus sont des plages de repérage fondées sur les fonctions rencontrées, pas des frontières de modules validées.
+- Aucun découpage du script n'est engagé dans cette passe : déplacer du code sans cartographier les dépendances, l'ordre d'initialisation, les gestionnaires d'événements et les références globales serait un risque de régression.
+
+### Prochaine étape technique
+
+Établir une analyse de dépendances syntaxique (déclarations, références, portées, appels et mutations de l'état partagé), puis définir des tests de non-régression ciblés par domaine avant d'extraire le premier module isolable. Le dépôt ne contient pas de `package.json` à sa racine sur cette branche ; l'ajout d'un parseur ou d'une dépendance de build ne doit donc pas être présumé possible sans vérifier l'organisation réelle des outils de test.
