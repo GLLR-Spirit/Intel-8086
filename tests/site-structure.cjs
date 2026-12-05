@@ -50,14 +50,14 @@ const unsafeLinks = [...markup.matchAll(/<a\b([^>]*)>/gi)].filter(match =>
 assert.equal(unsafeLinks.length, 0, "External tabs must use rel=noopener");
 
 
-const css = (markup.match(/<style>([\\s\\S]*?)<\\/style>/i) || [])[1] || "";
-const cssVariables = new Set([...css.matchAll(/--([\\w-]+)\\s*:/g)].map(match => match[1]));
-const undefinedCssVariables = [...new Set([...css.matchAll(/var\\(--([\\w-]+)/g)]
+const css = (markup.match(/<style>([\s\S]*?)<\/style>/i) || [])[1] || "";
+const cssVariables = new Set([...css.matchAll(/--([\w-]+)\s*:/g)].map(match => match[1]));
+const undefinedCssVariables = [...new Set([...css.matchAll(/var\(--([\w-]+)/g)]
   .map(match => match[1]).filter(name => !cssVariables.has(name)))];
 assert.deepEqual(undefinedCssVariables, [], "Every referenced CSS custom property must be defined");
 
-const allButtons = [...html.matchAll(/<button\\b([^>]*)>/gi)];
-const buttonsWithoutType = allButtons.filter(match => !/\\btype\\s*=\\s*["'](?:button|submit|reset)["']/i.test(match[1]));
+const allButtons = [...html.matchAll(/<button\b([^>]*)>/gi)];
+const buttonsWithoutType = allButtons.filter(match => !/\btype\s*=\s*["'](?:button|submit|reset)["']/i.test(match[1]));
 assert.deepEqual(buttonsWithoutType.map(match => match[0]), [],
   "Every static and generated button must declare an explicit type");
 
