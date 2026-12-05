@@ -907,6 +907,8 @@ Les 5 120 formes directionnelles, 480 formes immédiates et dix variantes accumu
 
 ### 16.33 Répétition des instructions de chaîne — extension de matrice
 
-`tests/string-repeat-extension-8086.cjs` étend les contrôles REP/REPE/REPNE au-delà des scénarios byte déjà présents : MOVSW, LODSB/LODSW, STOSB/STOSW, CMPSW et SCASW. Les scénarios comparent source et binaire, vérifient CX, SI/DI, les données transférées ou les conditions d'arrêt, et ajoutent le cas CX=0 pour LODSB.
+`tests/string-repeat-extension-8086.cjs` étend les contrôles REP/REPE/REPNE aux dix instructions de chaîne. La suite compte 18 scénarios source/binaire : huit scénarios ciblés (MOVSW, LODSB/LODSW, STOSB/STOSW, CMPSW, SCASW et CX=0 pour LODSB), puis dix scénarios supplémentaires avec DF=1 (MOVSB/MOVSW, LODSB/LODSW, STOSB/STOSW, CMPSB/CMPSW et SCASB/SCASW). Les assertions contrôlent les données transférées ou comparées, CX, SI/DI, ZF selon le cas, le préfixe REP/REPE/REPNE émis et la conservation de DF.
+
+Résultat CI du commit `c62ed257f865827f18894358a17ffdba61dbe2a2` : 18/18 scénarios réussis en source et binaire.
 
 Limites : il s'agit d'une extension ciblée, pas d'une matrice exhaustive de toutes les combinaisons répétition × instruction × préfixe de segment × DF. Les effets électriques et temporels restent hors périmètre.
