@@ -112,6 +112,7 @@ function contrast(foreground, background, alpha = 1) {
           const large = fontSize >= 24 || (fontSize >= 18.66 && (style.fontWeight === "bold" || Number(style.fontWeight) >= 700));
           result.push({
             tag: el.tagName.toLowerCase(),
+            disabled: Boolean(el.disabled),
             text: node.nodeValue.trim().replace(/\s+/g, " ").slice(0, 100),
             color,
             effectiveAlpha: colorAlpha * opacity,
@@ -145,7 +146,8 @@ function contrast(foreground, background, alpha = 1) {
         const ratios = points.map(([px, py]) => contrast(item.color, png.sample(px, py), item.effectiveAlpha));
         const minimum = Math.min(...ratios);
         const threshold = item.large ? 3 : 4.5;
-        checked.push({ ...item, minSampledContrast: Number(minimum.toFixed(2)), threshold, sampleCount: ratios.length, belowThreshold: minimum < threshold });
+        const disabledControl = item.disabled && ["button", "input", "select", "textarea"].includes(item.tag);
+        checked.push({ ...item, minSampledContrast: Number(minimum.toFixed(2)), threshold, sampleCount: ratios.length, excludedDisabledControl: disabledControl, belowThreshold: !disabledControl && minimum < threshold });
       }
       scans.push({
         view,
@@ -156,9 +158,10 @@ function contrast(foreground, background, alpha = 1) {
       });
     }
     const summary = {
-      method: "Diagnostic pixel sampling: text is made transparent while preserving layout/backgrounds; five interior cross pixels are sampled from a full-page Chromium screenshot for each visible text node; off-canvas elements are excluded and rounded corners are avoided. Foreground alpha and cumulative ancestor opacity are composited against each sampled background. It is not a WCAG conformance test and can miss gradients or overlays within glyph regions.",
+      method: "Diagnostic pixel sampling: text is made transparent while preserving layout/backgrounds; five interior cross pixels are sampled from a full-page Chromium screenshot for each visible text node; off-canvas elements are excluded, rounded corners are avoided, and disabled form controls are excluded from AA text contrast thresholds because inactive controls are exempt. Foreground alpha and cumulative ancestor opacity are composited against each sampled background. It is not a WCAG conformance test and can miss gradients or overlays within glyph regions.",
       views,
       sampledNodeCount: scans.reduce((n, s) => n + s.textNodesSampled, 0),
+      excludedDisabledControlCount: scans.reduce((n, s) => n + s.lowest.filter(x => x.excludedDisabledControl).length, 0),
       belowThresholdCount: scans.reduce((n, s) => n + s.belowThresholdCount, 0),
       scans
     };
@@ -167,6 +170,7 @@ function contrast(foreground, background, alpha = 1) {
     console.log(JSON.stringify({
       sampledNodeCount: summary.sampledNodeCount,
       belowThresholdCount: summary.belowThresholdCount,
+      excludedDisabledControlCount: summary.excludedDisabledControlCount,
       byView: scans.map(s => ({ view: s.view, sampled: s.textNodesSampled, belowThreshold: s.belowThresholdCount, lowest: s.lowest.slice(0, 5) }))
     }, null, 2));
   } finally {
