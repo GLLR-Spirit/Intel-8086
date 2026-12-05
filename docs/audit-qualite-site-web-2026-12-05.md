@@ -85,3 +85,36 @@ Le diagnostic est encore renforcé pour recueillir les durées CDP `ScriptDurati
 - Aucun déploiement n'a été lancé.
 - Le diagnostic de performance sous profil mobile ralenti et l'audit axe-core des six vues sont ajoutés ; leurs premières exécutions CI et artefacts sont à confirmer.
 - Mise à niveau des actions CI vers Node.js 24 : commits `fa82aa47549e694e0d129f30e64c03595188e5a8` et `44b09d7ccdee4bb14c859bad6af297e8451da64b`, validés par le workflow **47521868182** (3/3 jobs réussis).
+
+
+## Résultats consolidés du workflow 47524493646
+
+Le commit contrôlé est `78b11529c09d46c6d6b96ac72d80ff5352d236b2`. Les trois jobs du workflow **47524493646** ont terminé avec succès : simulateur, audit navigateur et certification EX01–EX48. L'artefact navigateur a été généré (13 053 348 octets, conservation jusqu'au 5 mars 2027).
+
+### Performance — profil mobile synthétique
+
+Mesure unique sous Chromium, viewport 390×844, CPU 4× ralenti, latence 150 ms et débit descendant 200 KiB/s :
+
+| Mesure | Résultat |
+|---|---:|
+| Réponse initiale | 153 ms |
+| DOMContentLoaded | 3 866 ms |
+| Événement load | 3 868 ms |
+| LCP | 336 ms (élément H2) |
+| CLS | 0 |
+| Plus longue tâche | 113 ms |
+| Événement de clic mesuré | 32 ms |
+| JavaScript CDP cumulé | 73 ms |
+| Tâches CDP cumulées | 451 ms |
+| Layout CDP cumulé | 61 ms |
+| Recalcul de style CDP | 17 ms |
+| Document transféré | 722 577 octets |
+| Ressources externes | 0 |
+
+Le délai de DOMContentLoaded est cohérent avec le transfert d'un document de 722 Ko sous le débit artificiel de 200 KiB/s. LCP et CLS sont bons dans cette exécution synthétique ; ces valeurs ne sont ni des Core Web Vitals terrain, ni une garantie pour tous les appareils. Le temps de script mesuré par CDP (73 ms) ne justifie pas à lui seul un découpage du JavaScript inline.
+
+La prochaine mesure ajoute une estimation locale des tailles gzip et Brotli. Ces estimations servent à comparer la compressibilité du document ; elles ne prouvent pas que l'hébergeur applique réellement ces compressions. Il faudra vérifier les en-têtes HTTP de la version publiée avant d'attribuer un gain à la compression.
+
+### Accessibilité automatisée
+
+Sur les six vues (cours, éditeur, références, exercices, projets, outils), axe-core rapporte **0 violation, 0 nœud affecté et aucune erreur JavaScript**. Les contrôles classés « incomplete » sont maintenant détaillés dans la sortie de CI avec leurs sélecteurs, afin de cibler les vérifications manuelles, notamment le contraste. Ce résultat automatique n'est pas une certification WCAG et ne remplace pas les lecteurs d'écran.
