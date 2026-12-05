@@ -22,6 +22,22 @@ assert.match(markup, /class=["']skip-link["'] href=["']#main-content["']/, "Keyb
 assert.match(markup, /<main[^>]*id=["']main-content["'][^>]*tabindex=["']-1["']/, "Skip navigation target must be programmatically focusable");
 assert.match(markup, /:focus-visible/, "Keyboard focus indicators are required");
 assert.match(markup, /textarea#code:focus-visible/, "The code editor must retain a visible keyboard focus indicator");
+function relativeLuminance(hex) {
+  const channels = hex.replace(/^#/, "").match(/../g).map(value => parseInt(value, 16) / 255);
+  const linear = channels.map(value => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+}
+function contrastRatio(foreground, background) {
+  const a = relativeLuminance(foreground);
+  const b = relativeLuminance(background);
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+}
+const gutterRule = (css.match(/\.editor-gutter\\s*\\{([^}]+)\\}/) || [])[1] || "";
+const gutterForeground = (gutterRule.match(/color:\\s*(#[0-9a-f]{6})/i) || [])[1];
+const gutterBackground = (gutterRule.match(/background:\\s*(#[0-9a-f]{6})/i) || [])[1];
+assert.ok(gutterForeground && gutterBackground, "Editor line numbers must have explicit foreground and background colors");
+assert.ok(contrastRatio(gutterForeground, gutterBackground) >= 4.5,
+  "Editor line numbers must meet WCAG AA contrast for normal-sized text");
 
 const ids = [...markup.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]);
 const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
