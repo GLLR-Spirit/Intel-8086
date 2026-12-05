@@ -903,3 +903,15 @@ Les suites `modrm-matrix`, `group-opcodes` et `operand-constraints` complètent 
 ### 16.28 ADD / ADC / SUB / SBB — validation assembleur
 
 Les 5 120 formes directionnelles, 480 formes immédiates et dix variantes accumulateur sont vérifiées contre leurs octets attendus ; les extensions de groupe et champs ModR/M sont couvertes par `alu-forms-8086.cjs` et `modrm-matrix.cjs`. Statut assembleur : Oui pour les quatre instructions.
+
+
+### 16.32 Préfixes de segment sur les dix instructions de chaîne
+
+Le nouveau test tests/string-segment-overrides-8086.cjs ajoute une matrice source/binaire des préfixes de segment sur les dix formes de chaîne byte/word.
+
+- MOVSB/MOVSW, LODSB/LODSW et CMPSB/CMPSW : vérification des quatre segments DS, ES, SS et CS comme segment source explicite.
+- STOSB/STOSW et SCASB/SCASW : vérification que le préfixe ne redirige pas la destination/lecture implicite, qui reste ES:DI.
+- Contrôle de l'émission du préfixe, de l'état final mémoire ou FLAGS, et de SI/DI.
+- Chaque scénario compare l'exécution source et l'exécution binaire.
+
+Limites : cette matrice ne prétend pas couvrir toutes les permutations de préfixes REP/LOCK/segment, les interactions de répétition avec chacun des dix mnémoniques, ni le comportement électrique du bus. Les instructions INS/OUTS ne font pas partie des dix formes de chaîne déjà implémentées par ce simulateur.
