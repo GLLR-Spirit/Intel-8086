@@ -153,6 +153,7 @@ function contrast(foreground, background, alpha = 1) {
         view,
         textNodesSampled: checked.length,
         belowThresholdCount: checked.filter(x => x.belowThreshold).length,
+        excludedDisabledControlCount: checked.filter(x => x.excludedDisabledControl).length,
         belowThreshold: checked.filter(x => x.belowThreshold).slice(0, 250),
         lowest: checked.slice().sort((a, b) => a.minSampledContrast - b.minSampledContrast).slice(0, 20)
       });
@@ -161,7 +162,7 @@ function contrast(foreground, background, alpha = 1) {
       method: "Diagnostic pixel sampling: text is made transparent while preserving layout/backgrounds; five interior cross pixels are sampled from a full-page Chromium screenshot for each visible text node; off-canvas elements are excluded, rounded corners are avoided, and disabled form controls are excluded from AA text contrast thresholds because inactive controls are exempt. Foreground alpha and cumulative ancestor opacity are composited against each sampled background. It is not a WCAG conformance test and can miss gradients or overlays within glyph regions.",
       views,
       sampledNodeCount: scans.reduce((n, s) => n + s.textNodesSampled, 0),
-      excludedDisabledControlCount: scans.reduce((n, s) => n + s.lowest.filter(x => x.excludedDisabledControl).length, 0),
+      excludedDisabledControlCount: scans.reduce((n, s) => n + s.excludedDisabledControlCount, 0),
       belowThresholdCount: scans.reduce((n, s) => n + s.belowThresholdCount, 0),
       scans
     };
