@@ -95,3 +95,28 @@ for(const [name,lines,verify] of directionCases)test(name+" (source + binary)",(
 
 console.log("8086 repeated string extension audit: "+passed+"/"+(passed+failed)+" tests passed.");
 if(failed)process.exit(1);
+
+
+const segmentRepeatCases=[
+ ["SS override + REP MOVSB + DF=1",[
+  "MOV AX,3000h","MOV SS,AX","MOV AX,2000h","MOV ES,AX","MOV SI,0101h","MOV DI,0201h",
+  "MOV BYTE PTR SS:[0101h],11h","MOV BYTE PTR SS:[0100h],22h","MOV CX,2","STD","SS: REP MOVSB","HLT"
+ ],st=>{byte(st,0x2000,0x0201,0x11,"SS REP MOVSB high");byte(st,0x2000,0x0200,0x22,"SS REP MOVSB low");assert.equal(st.reg.SI,0x00FF);assert.equal(st.reg.DI,0x01FF);assert.equal(st.reg.CX,0);}],
+ ["SS override + REP LODSW + DF=1",[
+  "MOV AX,3000h","MOV SS,AX","MOV SI,0102h","MOV WORD PTR SS:[0102h],1122h","MOV WORD PTR SS:[0100h],3344h",
+  "MOV CX,2","STD","SS: REP LODSW","HLT"
+ ],st=>{assert.equal(st.reg.AX,0x3344);assert.equal(st.reg.SI,0x00FE);assert.equal(st.reg.CX,0);}],
+ ["SS override + REPE CMPSB + DF=1",[
+  "MOV AX,3000h","MOV SS,AX","MOV AX,2000h","MOV ES,AX","MOV SI,0101h","MOV DI,0201h",
+  "MOV BYTE PTR SS:[0101h],11h","MOV BYTE PTR SS:[0100h],22h",
+  "MOV BYTE PTR ES:[0201h],11h","MOV BYTE PTR ES:[0200h],33h",
+  "MOV CX,2","STD","SS: REPE CMPSB","HLT"
+ ],st=>{assert.equal(st.reg.CX,0);assert.equal(st.reg.SI,0x00FF);assert.equal(st.reg.DI,0x01FF);assert.equal(st.flags.ZF,0);}]
+];
+for(const [name,lines,verify] of segmentRepeatCases)test(name+" (source + binary)",()=>{
+ const {s,b,bytes}=both(lines.join("\\n"));
+ assert.ok(bytes.includes(0x36),"SS segment override prefix (36h) must be emitted");
+ assert.ok(bytes.includes(0xF3),"REP/REPE prefix (F3h) must be emitted");
+ for(const st of [s,b]){verify(st);assert.equal(st.flags.DF,1,"DF remains set after combined prefixes");}
+});
+console.log("8086 repeated string segment-interaction audit: "+segmentRepeatCases.length+" scenarios.");
