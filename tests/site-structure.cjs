@@ -8,6 +8,8 @@ assert.match(markup, /<!doctype html>/i, "HTML5 doctype is required");
 assert.match(markup, /<html[^>]+lang=["']fr["']/i, "Document language must be declared as French");
 
 assert.match(markup, /<title>Intel 8086 Lab/i, "A descriptive page title is required");
+assert.match(markup, /<link[^>]+rel=["\']icon["\'][^>]+type=["\']image\/svg\+xml["\'][^>]+href=["\']data:image\/svg\+xml,/i,
+  "A self-contained SVG favicon is required for the standalone site");
 assert.match(markup, /<meta name=["']description["'] content=["'][^"']{70,180}["']/i,
   "A concise search description between 70 and 180 characters is required");
 assert.match(markup, /property=["']og:title["']/i, "Open Graph title metadata is required");
