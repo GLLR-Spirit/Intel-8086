@@ -212,3 +212,22 @@ Le journal détaillé de ce workflow confirme **0 violation axe-core, 0 nœud af
 - Base `main) inchangée ; aucune fusion et aucun déploiement n'ont été déclenchés.
 
 Les validations automatisées prévues pour cette branche sont vertes. Les travaux de publication (URL effective, compression HTTP, canonical, og:url, og:image), la vérification des PDF externes et les essais manuels d'accessibilité restent ouverts.
+
+
+## Contrôle complémentaire des couleurs de la palette — analyse statique
+
+Un calcul WCAG 2.1 de luminance relative a été effectué sur les couples explicites de premier plan/arrière-plan utilisés par la palette sombre et l'éditeur. Les rapports suivants dépassent le seuil AA de 4,5:1 pour le texte courant :
+
+| Premier plan | Arrière-plan | Rapport |
+|---|---|---:|
+| Texte principal `#e8eef8` | panneau `#142239` | 13,67:1 |
+| Texte principal `#e8eef8` | surface secondaire `#0d1829` | 15,27:1 |
+| Texte atténué `#9aabc2` | panneau `#142239` | 6,81:1 |
+| Texte atténué `#9aabc2` | surface secondaire `#0d1829` | 7,61:1 |
+| Bleu d'accent `#65a7ff` | éditeur `#081321` | 7,57:1 |
+| Numéros de ligne `#8496ae` | gouttière `#0b192a` | 5,86:1 |
+| Commentaires de code `#71869f` | éditeur `#081321` | 4,99:1 |
+| Vert d'état `#55d6a2` | fond principal `#0b1220` | 10,28:1 |
+| Rouge d'erreur `#ff7885` | fond principal `#0b1220` | 7,38:1 |
+
+Cette vérification porte sur des couples CSS explicites et opaques, pas sur chaque combinaison réellement rendue. Elle ne couvre pas toutes les couleurs dynamiques, les états de survol, les dégradés, les transparences ni les contenus injectés. Elle ne clôt donc pas les éléments axe-core « incomplete » et ne constitue pas un audit WCAG complet. La vérification calculée dans le navigateur de toutes les occurrences visibles reste à faire.
