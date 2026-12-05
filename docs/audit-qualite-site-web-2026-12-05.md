@@ -253,3 +253,54 @@ Le workflow précédent **47561004199** a été annulé pendant l'étape WebKit 
 - Aucun merge ni déploiement effectué.
 
 Les vérifications manuelles d'accessibilité, la confirmation de l'URL réellement publiée, les en-têtes HTTP réels, les métadonnées canoniques/sociales et les PDF externes restent à traiter.
+
+
+## Examen des artefacts — workflow 47561713594
+
+Le workflow **47561713594** a terminé avec succès sur le commit `5636bbb675eb8365d4cb496f2e390796c0c1ebf6`, avec **3/3 jobs réussis** : simulateur, audit navigateur et certification EX01–EX48. L'archive `intel8086-course-browser-audit` a été téléchargée et examinée.
+
+### Accessibilité — détail des contrôles incomplets
+
+L'artefact axe-core confirme, sur les six vues principales :
+
+- **0 violation** et **0 nœud affecté** ;
+- aucune erreur JavaScript non interceptée ;
+- aucun échec automatique déclaré dans les règles exécutées.
+
+Le contrôle `color-contrast` reste incomplet sur **869 occurrences cumulées entre les six vues** (93 cours, 78 éditeur, 26 références, 30 exercices, 91 projets, 551 outils). Ce total compte les occurrences de chaque capture de vue et ne représente pas 869 éléments uniques. L'explication fournie par axe-core est que la couleur de fond ne peut pas être déterminée à cause d'un **dégradé d'arrière-plan**. Ces occurrences ne sont donc ni des violations confirmées ni des contrastes validés. Une mesure tenant compte du fond effectivement rendu et une revue manuelle restent nécessaires.
+
+### Performance — nouvelle mesure synthétique
+
+Profil : viewport 390×844, ralentissement CPU 4×, latence 150 ms, débit descendant 200 KiB/s.
+
+| Mesure | Résultat |
+|---|---:|
+| Réponse initiale | 153 ms |
+| DOMContentLoaded | 3 876 ms |
+| Événement load | 3 878 ms |
+| LCP | 352 ms |
+| CLS | 0 |
+| Plus longue tâche | 120 ms |
+| Événement d'interaction le plus long observé | 40 ms |
+| JavaScript CDP cumulé | 80,6 ms |
+| Tâches CDP cumulées | 553,4 ms |
+| Layout CDP cumulé | 85,5 ms |
+| Recalcul de style CDP | 17,2 ms |
+| Document transféré | 722 577 octets |
+| Estimation gzip hors ligne | 197 122 octets |
+| Estimation Brotli hors ligne | 157 444 octets |
+| Ressources externes | 0 |
+
+Les tailles gzip/Brotli sont des estimations locales et non des mesures de compression HTTP réelle. L'événement d'interaction observé en laboratoire ne constitue pas une mesure INP terrain. Une exécution unique ne permet pas de conclure sur les Core Web Vitals des utilisateurs.
+
+### Sauvegarde et export
+
+Les artefacts de cette exécution contiennent également un aller-retour de sauvegarde navigateur avec données de progression, scores, code et projets, ainsi qu'un export individuel de projet au format JSON version 2. Ces artefacts confirment que les scénarios automatisés correspondants ont été exécutés ; ils ne couvrent pas tous les quotas, interruptions, profils privés ou configurations réelles de stockage.
+
+### État Git après le contrôle
+
+- Commit contrôlé : `5636bbb675eb8365d4cb496f2e390796c0c1ebf6`.
+- Workflow : **47561713594**, conclusion `success`, 3/3 jobs.
+- PR **#47** : ouverte, en brouillon, non fusionnée.
+- Branche : `improve/website-quality-2026-12-05`.
+- Aucun merge et aucun déploiement.
