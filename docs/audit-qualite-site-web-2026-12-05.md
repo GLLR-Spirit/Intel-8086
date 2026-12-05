@@ -1,0 +1,120 @@
+# Audit qualité du site web — 5 décembre 2026
+
+## Périmètre
+
+Audit du site statique Intel 8086 Lab, à partir de la branche `improve/website-quality-2026-12-05`. Le dépôt reste une application HTML/CSS/JavaScript autonome ; cet audit ne modifie pas le périmètre fonctionnel du processeur.
+
+## Anomalies détectées et corrigées
+
+| Domaine | Constat initial | Correction |
+|---|---|---|
+| Thème CSS | Quatre propriétés utilisées sans définition : `--p3`, `--text`, `--panel`, `--soft` | Définition de tokens cohérents avec la palette existante |
+| Sémantique HTML | 61 boutons sans type explicite | Ajout de `type=button`, y compris dans les fragments HTML générés par JavaScript |
+| Accessibilité clavier | La règle `outline: 0` de l'éditeur masquait l'indicateur de focus global | Ajout d'un indicateur `:focus-visible` spécifique à l'éditeur |
+| Référencement / partage | Description générale et absence de métadonnées Open Graph/Twitter | Description enrichie et métadonnées de partage social |
+| Prévention des régressions | Les contrôles précédents n'étaient pas tous protégés par le test structurel | Assertions CI sur les tokens CSS, les types de boutons, les métadonnées et le focus de l'éditeur |
+
+## Corrections complémentaires de l'interface
+
+- Ajout d'une favicon SVG autonome intégrée au document : aucun fichier externe ni requête supplémentaire n'est nécessaire pour l'icône.
+- Renforcement du contraste des numéros de ligne de l'éditeur : le contraste mesuré passe de 3,75:1 à 5,86:1 sur leur fond réel, au-dessus du seuil WCAG AA de 4,5:1 pour du texte courant.
+- Ajout d'un test de non-régression calculant le contraste des numéros de ligne à partir des couleurs CSS réellement déclarées.
+- Mesure statique reproductible du fichier actuel : `index.html` = 722 103 octets, dont 666 855 octets de JavaScript inline (un seul bloc, environ 92 % du fichier) et 22 072 octets de CSS. Le script se trouve en fin de document. Un diagnostic Playwright sous profil mobile ralenti est maintenant ajouté pour recueillir Navigation Timing, LCP, CLS, tâches longues et transferts. Un audit axe-core des six vues principales est également ajouté. Ces diagnostics produisent des artefacts sans imposer encore de seuils bloquants ; les résultats doivent être examinés et confrontés à des essais terrain. Aucune séparation de bundles n'est appliquée avant les mesures comparatives et les tests de fonctionnement hors ligne.
+- L'absence d'URL canonique et d'image Open Graph est maintenue comme point à traiter après confirmation de l'URL publique définitive ; aucune URL d'hébergement n'est inventée.
+
+## Contrôles exécutés
+
+Les contrôles suivants ont réussi sur le commit `4f6a1bb7ad3b9bcfa76a3258fe66c2a8657e9b9d`, workflow GitHub Actions **47520695137** :
+
+- `simulator-smoke-tests` : réussite.
+- `course-browser-audit` : réussite sous Chromium, Firefox et WebKit.
+- `Certification intégrale EX01–EX48` : réussite.
+- Auto-tests intégrés dans chaque moteur : 378/378, sans échec.
+- Noms accessibles des contrôles, ordre clavier naturel et navigation clavier.
+- Contrôle responsive des vues principales à 320, 390, 768 et 1280 px.
+- Ergonomie de l'éditeur : numéros de ligne, métriques, sauvegarde locale, indentation, raccourcis clavier et exécution.
+- Outils : validation des entrées, calcul d'adresse 20 bits, table ASCII et résistance à l'injection HTML.
+- Sauvegarde/restauration JSON, stockage local indisponible et espace projets.
+- Démonstrations interactives du cours et parcours des 36 chapitres.
+- Exercices : filtres, corrections et contrats de méthode.
+
+**Résultat CI : 3 jobs sur 3 réussis.** Ces résultats attestent les scénarios effectivement testés ; ils ne constituent pas une certification exhaustive de toutes les configurations de navigateur ou de tous les usages.
+
+## Compatibilité multi-moteur
+
+Le workflow navigateur exécute le même audit Playwright sous Chromium, Firefox et WebKit. La matrice a réussi dans le workflow **47520695137** : les trois exécutions ont terminé sans échec, avec 378/378 auto-tests intégrés réussis par moteur. Les scénarios couvrent notamment navigation clavier, cours, exercices, démonstrations, éditeur, outils, sauvegardes, restauration et projets. Cette couverture automatise une vérification multi-moteur, mais ne remplace pas un essai manuel sur Safari macOS/iOS ni sur des appareils réels.
+
+## Premiers résultats des diagnostics (workflow 47522695514)
+
+L'artefact de performance a été récupéré et lu :
+- Profil simulé : 390×844, CPU 4×, latence 150 ms, débit descendant 200 KiB/s.
+- Réponse initiale : 153 ms ; `DOMContentLoaded` : 3 831 ms ; `load` : 3 833 ms.
+- LCP observé : 340 ms ; CLS observé : 0 ; plus longue tâche observée : 93 ms.
+- Document transféré : 722 403 octets, dont 722 103 octets de corps.
+- Aucune erreur JavaScript non interceptée.
+
+Ces chiffres proviennent d'une exécution CI unique et ne représentent pas des mesures terrain. Le LCP est observé tôt alors que `DOMContentLoaded` est tardif ; il faut examiner la séquence d'initialisation et répéter les mesures avant de conclure à un goulot précis.
+
+L'audit axe-core initial avait trouvé 8 violations agrégées, affectant 14 nœuds. Les corrections ont été appliquées (régions nommées, hiérarchie de titres, table ASCII accessible au clavier), puis vérifiées dans le workflow **47524022355** : **0 violation et 0 nœud affecté** dans les six vues. axe-core signale toutefois un contrôle `color-contrast` incomplet dans chacune des vues ; les éléments nécessitent une revue manuelle, ce résultat n'est pas un succès de contraste.
+
+La seconde mesure de performance sur le même profil a donné : réponse initiale 152 ms, `DOMContentLoaded` 3 901 ms, `load` 3 902 ms, LCP 360 ms, CLS 0, tâche longue maximale 138 ms et durée maximale observée pour les événements appartenant à l'interaction simulée : 48 ms. Aucun fichier ressource externe n'a été transféré (le document est autonome). Ces chiffres varient d'une exécution CI à l'autre et ne sont pas des mesures terrain.
+
+Le diagnostic est encore renforcé pour recueillir les durées CDP `ScriptDuration`, `TaskDuration`, `LayoutDuration` et `RecalcStyleDuration`. Ces mesures aideront à déterminer si l'initialisation JavaScript explique une part significative du délai de `DOMContentLoaded`, avant toute modification de l'architecture du script.
+
+## Vérifications restant à approfondir
+
+| Domaine | Travail restant |
+|---|---|
+| Compatibilité navigateurs | Audit automatisé Chromium, Firefox et WebKit réussi ; reste à effectuer une vérification manuelle sur Safari macOS/iOS et appareils réels |
+| CI / dépendances | Les actions GitHub ont été mises à jour vers `actions/checkout@v7.0.1`, `actions/setup-node@v7.2.0` et `actions/upload-artifact@v7.0.2`, dont les manifestes déclarent Node.js 24. La CI du commit `44b09d7ccdee4bb14c859bad6af297e8451da64b` a réussi en 3/3 jobs. Le workflow `47524022355` a également réussi en 3/3 jobs, y compris les correctifs d'accessibilité et les audits des trois moteurs. Les avertissements Node.js 20, `punycode` et `url.parse` observés dans les anciens journaux ne réapparaissent plus ; seul subsiste un message informatif de configuration Git sur le nom de branche par défaut. |
+| Références externes | Le PDF PUCRS est reconnu comme document PDF de 208 pages ; l'outil de consultation n'a pas pu vérifier les deux autres PDF externes. Les trois liens GitHub de documentation existent bien sur `main` ; la disponibilité des PDF reste à confirmer par un test HTTP indépendant |
+| Accessibilité automatisée | Un diagnostic axe-core est ajouté sur les six vues principales (cours, éditeur, références, exercices, projets, outils), avec règles WCAG 2.0/2.1 A/AA et bonnes pratiques. L'artefact `artifacts/accessibility-axe-audit.json` recense les violations, éléments concernés et contrôles incomplets. Cette première passe est diagnostique ; les résultats doivent être triés et corrigés avant de définir des seuils bloquants. |
+| Lecteurs d'écran | Effectuer une revue manuelle avec lecteurs d'écran et navigation vocale ; axe-core ne remplace pas cette vérification |
+| Contraste | Mesurer systématiquement les contrastes de tous les états et composants générés, selon WCAG |
+| Performance | Un diagnostic Playwright est ajouté dans `tests/performance-baseline.cjs` : viewport 390×844, CPU ralenti 4×, latence 150 ms et débit descendant 200 KiB/s. Il relève Navigation Timing, LCP, CLS, tâches longues, durée des événements utilisateur après une interaction réelle, nombre de ressources et octets transférés ; l'artefact `artifacts/performance-baseline.json` sera joint à la CI. Ce premier passage est diagnostique, sans seuil de réussite Core Web Vitals, car une seule mesure CI ne représente pas les utilisateurs réels. INP réel et données terrain restent à collecter. |
+| Référencement | Vérifier l'URL canonique réellement publiée, l'indexabilité et les aperçus sociaux sur la version hébergée |
+| Liens externes | Vérifier périodiquement la disponibilité des manuels et références externes |
+| Stockage local | Compléter les tests de quota, navigation privée et récupération après interruption sur plusieurs moteurs |
+
+## État de livraison
+
+- Branche : `improve/website-quality-2026-12-05`
+- PR : [#47 — Improve website quality, accessibility and metadata](https://github.com/GLLR-Spirit/Intel-8086/pull/47)
+- PR maintenue en brouillon pendant la poursuite de l'audit.
+- `main` n'a pas été modifiée directement.
+- Aucun déploiement n'a été lancé.
+- Le diagnostic de performance sous profil mobile ralenti et l'audit axe-core des six vues sont ajoutés ; leurs premières exécutions CI et artefacts sont à confirmer.
+- Mise à niveau des actions CI vers Node.js 24 : commits `fa82aa47549e694e0d129f30e64c03595188e5a8` et `44b09d7ccdee4bb14c859bad6af297e8451da64b`, validés par le workflow **47521868182** (3/3 jobs réussis).
+
+
+## Résultats consolidés du workflow 47524493646
+
+Le commit contrôlé est `78b11529c09d46c6d6b96ac72d80ff5352d236b2`. Les trois jobs du workflow **47524493646** ont terminé avec succès : simulateur, audit navigateur et certification EX01–EX48. L'artefact navigateur a été généré (13 053 348 octets, conservation jusqu'au 5 mars 2027).
+
+### Performance — profil mobile synthétique
+
+Mesure unique sous Chromium, viewport 390×844, CPU 4× ralenti, latence 150 ms et débit descendant 200 KiB/s :
+
+| Mesure | Résultat |
+|---|---:|
+| Réponse initiale | 153 ms |
+| DOMContentLoaded | 3 866 ms |
+| Événement load | 3 868 ms |
+| LCP | 336 ms (élément H2) |
+| CLS | 0 |
+| Plus longue tâche | 113 ms |
+| Événement de clic mesuré | 32 ms |
+| JavaScript CDP cumulé | 73 ms |
+| Tâches CDP cumulées | 451 ms |
+| Layout CDP cumulé | 61 ms |
+| Recalcul de style CDP | 17 ms |
+| Document transféré | 722 577 octets |
+| Ressources externes | 0 |
+
+Le délai de DOMContentLoaded est cohérent avec le transfert d'un document de 722 Ko sous le débit artificiel de 200 KiB/s. LCP et CLS sont bons dans cette exécution synthétique ; ces valeurs ne sont ni des Core Web Vitals terrain, ni une garantie pour tous les appareils. Le temps de script mesuré par CDP (73 ms) ne justifie pas à lui seul un découpage du JavaScript inline.
+
+La prochaine mesure ajoute une estimation locale des tailles gzip et Brotli. Ces estimations servent à comparer la compressibilité du document ; elles ne prouvent pas que l'hébergeur applique réellement ces compressions. Il faudra vérifier les en-têtes HTTP de la version publiée avant d'attribuer un gain à la compression.
+
+### Accessibilité automatisée
+
+Sur les six vues (cours, éditeur, références, exercices, projets, outils), axe-core rapporte **0 violation, 0 nœud affecté et aucune erreur JavaScript**. Les contrôles classés « incomplete » sont maintenant détaillés dans la sortie de CI avec leurs sélecteurs, afin de cibler les vérifications manuelles, notamment le contraste. Ce résultat automatique n'est pas une certification WCAG et ne remplace pas les lecteurs d'écran.
