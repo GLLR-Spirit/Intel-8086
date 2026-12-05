@@ -19,7 +19,7 @@ Audit du site statique Intel 8086 Lab, à partir de la branche `improve/website-
 - Ajout d'une favicon SVG autonome intégrée au document : aucun fichier externe ni requête supplémentaire n'est nécessaire pour l'icône.
 - Renforcement du contraste des numéros de ligne de l'éditeur : le contraste mesuré passe de 3,75:1 à 5,86:1 sur leur fond réel, au-dessus du seuil WCAG AA de 4,5:1 pour du texte courant.
 - Ajout d'un test de non-régression calculant le contraste des numéros de ligne à partir des couleurs CSS réellement déclarées.
-- Mesure statique reproductible du fichier actuel : `index.html` = 722 103 octets, dont 666 855 octets de JavaScript inline (un seul bloc, environ 92 % du fichier) et 22 072 octets de CSS. Le script se trouve en fin de document. Cette mesure ne remplace pas LCP/INP/CLS ; elle établit une base avant toute séparation de bundles ou minification. Aucune optimisation risquée n'est appliquée sans mesures comparatives et tests hors ligne.
+- Mesure statique reproductible du fichier actuel : `index.html` = 722 103 octets, dont 666 855 octets de JavaScript inline (un seul bloc, environ 92 % du fichier) et 22 072 octets de CSS. Le script se trouve en fin de document. Un diagnostic Playwright sous profil mobile ralenti est maintenant ajouté pour recueillir Navigation Timing, LCP, CLS, tâches longues et transferts. Il n'impose pas encore de seuil : il faut d'abord observer la variabilité CI et confronter les mesures aux données terrain. Aucune séparation de bundles n'est appliquée avant les mesures comparatives et les tests de fonctionnement hors ligne.
 - L'absence d'URL canonique et d'image Open Graph est maintenue comme point à traiter après confirmation de l'URL publique définitive ; aucune URL d'hébergement n'est inventée.
 
 ## Contrôles exécutés
@@ -53,7 +53,7 @@ Le workflow navigateur exécute le même audit Playwright sous Chromium, Firefox
 | Références externes | Le PDF PUCRS est reconnu comme document PDF de 208 pages ; l'outil de consultation n'a pas pu vérifier les deux autres PDF externes. Les trois liens GitHub de documentation existent bien sur `main` ; la disponibilité des PDF reste à confirmer par un test HTTP indépendant |
 | Lecteurs d'écran | Effectuer une revue manuelle avec lecteurs d'écran et navigation vocale |
 | Contraste | Mesurer systématiquement les contrastes de tous les états et composants générés, selon WCAG |
-| Performance | Mesurer LCP, INP et CLS sur appareils modestes et connexions lentes ; établir un budget de performance |
+| Performance | Un diagnostic Playwright est ajouté dans `tests/performance-baseline.cjs` : viewport 390×844, CPU ralenti 4×, latence 150 ms et débit descendant 200 KiB/s. Il relève Navigation Timing, LCP, CLS, tâches longues, nombre de ressources et octets transférés ; l'artefact `artifacts/performance-baseline.json` sera joint à la CI. Ce premier passage est diagnostique, sans seuil de réussite Core Web Vitals, car une seule mesure CI ne représente pas les utilisateurs réels. INP réel et données terrain restent à collecter. |
 | Référencement | Vérifier l'URL canonique réellement publiée, l'indexabilité et les aperçus sociaux sur la version hébergée |
 | Liens externes | Vérifier périodiquement la disponibilité des manuels et références externes |
 | Stockage local | Compléter les tests de quota, navigation privée et récupération après interruption sur plusieurs moteurs |
@@ -65,4 +65,5 @@ Le workflow navigateur exécute le même audit Playwright sous Chromium, Firefox
 - PR maintenue en brouillon pendant la poursuite de l'audit.
 - `main` n'a pas été modifiée directement.
 - Aucun déploiement n'a été lancé.
+- Le diagnostic de performance sous profil mobile ralenti est ajouté ; sa première exécution CI est à confirmer.
 - Mise à niveau des actions CI vers Node.js 24 : commits `fa82aa47549e694e0d129f30e64c03595188e5a8` et `44b09d7ccdee4bb14c859bad6af297e8451da64b`, validés par le workflow **47521868182** (3/3 jobs réussis).
