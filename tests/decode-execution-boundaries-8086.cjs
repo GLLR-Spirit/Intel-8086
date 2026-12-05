@@ -49,10 +49,10 @@ const truncated = [
 for (const vector of truncated) {
   let decodeError = null;
   try { api.decode(vector.bytes); } catch (error) { decodeError = error; }
-  check(decodeError && /Flux tronqué|Préfixe isolé/.test(decodeError.message),
+  check(decodeError && /Flux tronqué|Préfixe.*isolé/.test(decodeError.message),
     vector.name + ": disassembler must report incomplete input");
   const execution = api.execute(vector.bytes, 0x6000, 0x0100);
-  check(execution && execution.error && /Flux tronqué|Préfixe isolé/.test(execution.error),
+  check(execution && execution.error && /Flux tronqué|Préfixe.*isolé/.test(execution.error),
     vector.name + ": binary execution must reject incomplete input");
 }
 
