@@ -32,7 +32,7 @@ for(const seg of segments)for(const [mnemonic,move,value,bits] of sourceOps){
    seg+": "+mnemonic,
    "HLT"
   ].join("\n");
-  const {s,b,bytes}=both(src);
+  const {s,b,bytes,a}=both(src);
   const encoded=a.rows.find(row=>row.instruction.trim().toUpperCase()===(seg+": "+mnemonic).toUpperCase());
   assert.ok(encoded,"assembled row for "+seg+": "+mnemonic+" exists");
   assert.equal(encoded.bytes[0],({DS:0x3E,ES:0x26,SS:0x36,CS:0x2E})[seg],"segment override is the first byte of the targeted instruction");
@@ -60,7 +60,7 @@ for(const seg of segments)for(const mnemonic of ["STOSB","STOSW","SCASB","SCASW"
    seg+": "+mnemonic,
    "HLT"
   ].join("\n");
-  const {s,b,bytes}=both(src);
+  const {s,b,bytes,a}=both(src);
   const encoded=a.rows.find(row=>row.instruction.trim().toUpperCase()===(seg+": "+mnemonic).toUpperCase());
   assert.ok(encoded,"assembled row for "+seg+": "+mnemonic+" exists");
   assert.equal(encoded.bytes[0],({DS:0x3E,ES:0x26,SS:0x36,CS:0x2E})[seg],"segment override is the first byte of the targeted instruction");
