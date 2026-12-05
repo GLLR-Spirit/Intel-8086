@@ -208,8 +208,8 @@ Le journal détaillé de ce workflow confirme **0 violation axe-core, 0 nœud af
 
 - PR **#47** : ouverte, en brouillon, état GitHub `mergeable` propre.
 - Branche : `improve/website-quality-2026-12-05`.
-- Commit contrôlé : `abbf8f004b5f4b41c7588cf8aa567ce88e1e0121`.
-- Base `main) inchangée ; aucune fusion et aucun déploiement n'ont été déclenchés.
+- Commit contrôlé à cette étape : `abbf8f004b5f4b41c7588cf8aa567ce88e1e0121`.
+- Base `main` inchangée ; aucune fusion et aucun déploiement n'ont été déclenchés.
 
 Les validations automatisées prévues pour cette branche sont vertes. Les travaux de publication (URL effective, compression HTTP, canonical, og:url, og:image), la vérification des PDF externes et les essais manuels d'accessibilité restent ouverts.
 
@@ -231,3 +231,25 @@ Un calcul WCAG 2.1 de luminance relative a été effectué sur les couples expli
 | Rouge d'erreur `#ff7885` | fond principal `#0b1220` | 7,38:1 |
 
 Cette vérification porte sur des couples CSS explicites et opaques, pas sur chaque combinaison réellement rendue. Elle ne couvre pas toutes les couleurs dynamiques, les états de survol, les dégradés, les transparences ni les contenus injectés. Elle ne clôt donc pas les éléments axe-core « incomplete » et ne constitue pas un audit WCAG complet. La vérification calculée dans le navigateur de toutes les occurrences visibles reste à faire.
+
+## Validation du dernier commit — workflow 47561257897
+
+Le commit de tête `71077970de0da39cf87f42f55287976c4cd5e86b` a été validé par le workflow GitHub Actions **47561257897**, conclusion **success**, avec **3/3 jobs réussis** :
+
+- `simulator-smoke-tests` : succès.
+- `course-browser-audit` : succès, y compris Chromium desktop/mobile, Firefox, WebKit, performance synthétique et axe-core.
+- `Certification intégrale EX01–EX48` : succès.
+
+Le diagnostic axe-core sur les six vues principales rapporte **0 violation, 0 nœud affecté et aucune erreur JavaScript**. Le contrôle `color-contrast` reste toutefois « incomplete » : il demande une validation manuelle et ne permet pas de conclure à une conformité WCAG complète. Le rapport de performance reste une mesure synthétique unique, pas une mesure terrain.
+
+Le workflow précédent **47561004199** a été annulé pendant l'étape WebKit ; il est remplacé pour la validation du code courant par le workflow plus récent 47561257897, qui a bien terminé WebKit.
+
+### État exact du dépôt après cette validation
+
+- PR **#47** : ouverte et en brouillon ; GitHub indique `mergeable: true` et `mergeable_state: clean`.
+- Branche de travail : `improve/website-quality-2026-12-05`.
+- Tête de branche : `71077970de0da39cf87f42f55287976c4cd5e86b`.
+- Base `main` : `1001e98b4f24f19f3ea320f91894b6e07b61bddb`, inchangée.
+- Aucun merge ni déploiement effectué.
+
+Les vérifications manuelles d'accessibilité, la confirmation de l'URL réellement publiée, les en-têtes HTTP réels, les métadonnées canoniques/sociales et les PDF externes restent à traiter.
