@@ -12,7 +12,7 @@ const { chromium } = require("playwright");
   page.on("pageerror", error => pageErrors.push(error.message));
 
   await page.addInitScript(() => {
-    window.__performanceAudit = { lcp: null, cls: 0, longTasks: [] };
+    window.__performanceAudit = { lcp: null, cls: 0, longTasks: [], eventTiming: [] };
     try {
       new PerformanceObserver(list => {
         for (const entry of list.getEntries()) {
@@ -33,7 +33,19 @@ const { chromium } = require("playwright");
     } catch (_) {}
     try {
       new PerformanceObserver(list => {
+        for (const entry of l    try {
+      new PerformanceObserver(list => {
         for (const entry of list.getEntries()) {
+          window.__performanceAudit.eventTiming.push({
+            name: entry.name,
+            duration: Math.round(entry.duration),
+            interactionId: entry.interactionId || 0,
+            target: entry.target?.tagName || null
+          });
+        }
+      }).observe({ type: "event", buffered: true, durationThreshold: 16 });
+    } catch (_) {}
+ist.getEntries()) {
           window.__performanceAudit.longTasks.push({
             startTime: Math.round(entry.startTime),
             duration: Math.round(entry.duration)
@@ -60,6 +72,9 @@ const { chromium } = require("playwright");
   });
   assert.ok(response && response.ok(), "The page must load successfully under throttling");
   await page.waitForTimeout(2500);
+  const firstLesson = page.locator('[data-lesson="0"]');
+  if (await firstLesson.count()) await firstLesson.click();
+  await page.waitForTimeout(150);
 
   const metrics = await page.evaluate(() => {
     const nav = performance.getEntriesByType("navigation")[0];
@@ -80,6 +95,7 @@ const { chromium } = require("playwright");
       lcp: window.__performanceAudit.lcp,
       cls: Number(window.__performanceAudit.cls.toFixed(4)),
       longTasks: window.__performanceAudit.longTasks,
+      eventTiming: window.__performanceAudit.eventTiming,
       documentReadyState: document.readyState
     };
   });
