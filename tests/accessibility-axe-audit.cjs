@@ -8,6 +8,7 @@ const axe = require("axe-core");
 
 (async () => {
   const browser = await chromium.launch({ headless: true });
+  try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   const pageErrors = [];
   page.on("pageerror", error => pageErrors.push(error.message));
@@ -30,7 +31,12 @@ const axe = require("axe-core");
     scans.push({
       view,
       passes: result.passes.length,
-      incomplete: result.incomplete.map(item => ({ id: item.id, impact: item.impact, description: item.description })),
+      incomplete: result.incomplete.map(item => ({
+        id: item.id,
+        impact: item.impact,
+        description: item.description,
+        nodes: (item.nodes || []).map(node => ({ target: node.target, summary: node.failureSummary }))
+      })),
       violations: result.violations.map(item => ({
         id: item.id,
         impact: item.impact,
@@ -67,14 +73,16 @@ const axe = require("axe-core");
       incomplete: scan.incomplete.map(item => ({
         id: item.id,
         impact: item.impact,
-        nodes: item.nodes.map(node => ({ target: node.target, summary: node.failureSummary }))
+        nodes: (item.nodes || []).map(node => ({ target: node.target, summary: node.failureSummary }))
       }))
     })),
     pageErrors
   }, null, 2));
 
-  await browser.close();
   assert.equal(pageErrors.length, 0, "No uncaught page errors are allowed: " + pageErrors.join(" | "));
+  } finally {
+    await browser.close();
+  }
 })().catch(error => {
   console.error(error);
   process.exitCode = 1;
