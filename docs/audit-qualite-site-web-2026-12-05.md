@@ -158,3 +158,33 @@ Les tailles gzip/Brotli sont calculées localement à partir du document ; elles
 ### État à la date de cette validation
 
 Le correctif du script d'accessibilité est vérifié par une exécution CI verte. Les résultats de performance et d'accessibilité sont consignés, mais la revue manuelle des contrôles incomplets, le contraste global, les lecteurs d'écran, Safari sur appareils réels et la vérification HTTP de la compression sur l'URL publique restent à effectuer.
+
+## Vérification de publication et des métadonnées — commit 74982a2
+
+Le workflow **47559844109**, déclenché sur le commit `74982a220fad8ebde0e60dced4deac46954001df`, a terminé avec succès : **3/3 jobs** (`simulator-smoke-tests`, `course-browser-audit`, `Certification intégrale EX01–EX48`). Le job navigateur a exécuté les audits Chromium, Firefox et WebKit, les diagnostics de performance et axe-core, ainsi que les parcours réels de l'éditeur et des outils.
+
+### URL de publication
+
+Le README indique l'adresse GitHub Pages `https://gllr-spirit.github.io/Intel-8086/`, mais précise que GitHub Pages doit d'abord être activé manuellement dans les paramètres du dépôt, sur `main` et le dossier racine. La disponibilité effective de cette publication n'a donc pas été établie par l'audit. La consultation externe de cette URL n'a pas abouti dans l'outil de vérification ; cela ne suffit pas à conclure que le site est indisponible.
+
+**Conséquence :** ne pas ajouter de balise `canonical` ni de `og:url` avec cette adresse avant confirmation de l'URL effectivement publiée. Ne pas déclarer de compression gzip/Brotli réelle sans mesurer les en-têtes HTTP de l'hébergement.
+
+### Métadonnées sociales manquantes
+
+L'inspection de `index.html` confirme la présence de `title`, `description`, `og:type`, `og:locale`, `og:site_name`, `og:title`, `og:description`, `twitter:card`, `twitter:title` et `twitter:description`. Les champs `canonical`, `og:url` et `og:image` ne sont pas présents. L'absence d'image de partage empêche d'avoir un aperçu social illustré. L'ajout doit être fait avec l'URL publique confirmée et une image de prévisualisation hébergée à une adresse absolue stable, puis contrôlé sur la page publiée.
+
+### Références PDF externes
+
+- Le manuel Intel hébergé par l'université PUCRS est accessible à l'outil de consultation et reconnu comme PDF de 208 pages.
+- Les URL Bitsavers et Mark Ogden n'ont pas pu être ouvertes par l'outil de consultation. Ce résultat est **inconclusif** : il ne prouve pas que ces fichiers sont absents ou cassés.
+- Aucun test HTTP direct depuis un navigateur externe n'a été réalisé dans cette passe. La vérification périodique des liens reste à mettre en place.
+
+### Actions restantes prioritaires
+
+1. Confirmer dans les paramètres GitHub si Pages est activé et quelle URL sert réellement la version de production.
+2. Tester les en-têtes HTTP de cette URL (`Content-Encoding`, `Cache-Control`, `Content-Type`) et mesurer les octets transférés réellement.
+3. Une fois l'URL confirmée, ajouter `canonical` et `og:url`, puis préparer une image Open Graph 1200×630 hébergée à une URL stable.
+4. Vérifier les aperçus sociaux et l'indexabilité de la page publiée.
+5. Tester les trois références PDF depuis un contrôle HTTP indépendant et consigner les codes de réponse, redirections et types MIME.
+
+La PR reste en brouillon ; aucune fusion vers `main` et aucun déploiement n'ont été effectués.
