@@ -38,7 +38,7 @@ const cases=[
 for(const [name,lines,verify] of cases)test(name+" (source + binary)",()=>{
  const {s,b,bytes}=both(lines.join("\n"));
  const expectedPrefix=name.startsWith("REPNE")?0xF2:0xF3;
- const repeatLine=lines.find(line=>/^(?:REP|REPE|REPNE)\\s+(?:MOVS|LODS|STOS|CMPS|SCAS)[BW]$/i.test(line));
+ const repeatLine=lines.find(line=>/^(?:REP|REPE|REPNE)\s+(?:MOVS|LODS|STOS|CMPS|SCAS)[BW]$/i.test(line));
  const encoded=a.rows.find(row=>row.instruction.trim().toUpperCase()===repeatLine.toUpperCase());
  assert.ok(encoded,"assembled repeated-string instruction row exists");
  assert.equal(encoded.bytes[0],expectedPrefix,expectedPrefix===0xF2?"REPNE prefix is attached to the targeted instruction":"REP/REPE prefix is attached to the targeted instruction");
@@ -92,7 +92,7 @@ const directionCases=[
 for(const [name,lines,verify] of directionCases)test(name+" (source + binary)",()=>{
  const {s,b,bytes}=both(lines.join("\n"));
  const expectedPrefix=name.startsWith("REPNE")?0xF2:0xF3;
- const repeatLine=lines.find(line=>/^(?:REP|REPE|REPNE)\\s+(?:MOVS|LODS|STOS|CMPS|SCAS)[BW]$/i.test(line));
+ const repeatLine=lines.find(line=>/^(?:REP|REPE|REPNE)\s+(?:MOVS|LODS|STOS|CMPS|SCAS)[BW]$/i.test(line));
  const encoded=a.rows.find(row=>row.instruction.trim().toUpperCase()===repeatLine.toUpperCase());
  assert.ok(encoded,"assembled repeated-string instruction row exists");
  assert.equal(encoded.bytes[0],expectedPrefix,expectedPrefix===0xF2?"REPNE prefix is attached to the targeted instruction":"REP/REPE prefix is attached to the targeted instruction");
@@ -121,7 +121,7 @@ const segmentRepeatCases=[
 ];
 for(const [name,lines,verify] of segmentRepeatCases)test(name+" (source + binary)",()=>{
  const {s,b,bytes}=both(lines.join("\n"));
- const repeatedLine=lines.find(line=>/^SS:\\s+REP(?:E)?\\s+/i.test(line));
+ const repeatedLine=lines.find(line=>/^SS:\s+REP(?:E)?\s+/i.test(line));
  const encoded=a.rows.find(row=>row.instruction.trim().toUpperCase()===repeatedLine.toUpperCase());
  assert.ok(encoded,"assembled SS-prefixed repeated-string row exists");
  assert.deepEqual(Array.from(encoded.bytes.slice(0,2)),[0x36,0xF3],"SS and REP prefixes are attached to the targeted instruction in order");
