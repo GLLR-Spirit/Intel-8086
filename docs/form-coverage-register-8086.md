@@ -905,7 +905,7 @@ Les suites `modrm-matrix`, `group-opcodes` et `operand-constraints` complètent 
 Les 5 120 formes directionnelles, 480 formes immédiates et dix variantes accumulateur sont vérifiées contre leurs octets attendus ; les extensions de groupe et champs ModR/M sont couvertes par `alu-forms-8086.cjs` et `modrm-matrix.cjs`. Statut assembleur : Oui pour les quatre instructions.
 
 
-### 16.33 Répétition des instructions de chaîne — extension de matrice
+### 16.30 Répétition des instructions de chaîne — extension de matrice
 
 `tests/string-repeat-extension-8086.cjs` étend les contrôles REP/REPE/REPNE aux dix instructions de chaîne. La suite compte 18 scénarios source/binaire : huit scénarios ciblés (MOVSW, LODSB/LODSW, STOSB/STOSW, CMPSW, SCASW et CX=0 pour LODSB), puis dix scénarios supplémentaires avec DF=1 (MOVSB/MOVSW, LODSB/LODSW, STOSB/STOSW, CMPSB/CMPSW et SCASB/SCASW). Les assertions contrôlent les données transférées ou comparées, CX, SI/DI, ZF selon le cas, le préfixe REP/REPE/REPNE émis et la conservation de DF.
 
