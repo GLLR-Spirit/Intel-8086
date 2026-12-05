@@ -46,8 +46,11 @@ function decodeDB(bytes, message) {
   check(result.rows[0].bytes.length === bytes.length, message + " consumes the complete byte sequence");
 }
 function executionRejects(bytes, message) {
-  rejects(() => api.binary(bytes), /Opcode ou forme non pris en charge|Flux tronqué|Préfixe/i,
+  const result = api.binary(bytes);
+  check(result && typeof result.error === "string",
     message + " is rejected by binary execution");
+  check(/Opcode ou forme non pris en charge|Flux tronqué|Préfixe/i.test(result.error),
+    message + " reports a decoder/unsupported-form diagnostic");
 }
 
 // Prefixes at end-of-stream and duplicate members of one prefix class.
