@@ -61,10 +61,6 @@ function decodePng(buffer) {
   };
 }
 
-function rgbFromCss(value) {
-  const match = value.match(/^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/i);
-  return match ? match.slice(1, 4).map(Number) : null;
-}
 function luminance(rgb) {
   const linear = rgb.map(v => {
     const c = v / 255;
@@ -101,7 +97,7 @@ function contrast(foreground, background, alpha = 1) {
           const style = getComputedStyle(el);
           const rect = el.getBoundingClientRect();
           if (!rect.width || !rect.height || style.display === "none" || style.visibility === "hidden") continue;
-          const colorMatch = style.color.match(/^rgba?\\(\\s*([\\d.]+)[,\\s]+([\\d.]+)[,\\s]+([\\d.]+)(?:\\s*[,/]\\s*([\\d.]+)%?)?\\s*\\)$/i);
+          const colorMatch = style.color.match(/^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:\s*[,/]\s*([\d.]+)%?)?\s*\)$/i);
           if (!colorMatch) continue;
           const color = colorMatch.slice(1, 4).map(Number);
           const colorAlpha = colorMatch[4] === undefined ? 1 : Number(colorMatch[4]) / (style.color.includes("%") ? 100 : 1);
