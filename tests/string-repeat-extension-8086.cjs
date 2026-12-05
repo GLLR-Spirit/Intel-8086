@@ -88,7 +88,7 @@ const directionCases=[
 ];
 for(const [name,lines,verify] of directionCases)test(name+" (source + binary)",()=>{
  const {s,b,bytes}=both(lines.join("\\n"));
- assert.ok(bytes.includes(0xF3),"REP/REPE prefix (F3h) must be emitted");
+ const expectedPrefix=name.startsWith("REPNE")?0xF2:0xF3;\n assert.ok(bytes.includes(expectedPrefix),expectedPrefix===0xF2?"REPNE prefix (F2h) must be emitted":"REP/REPE prefix (F3h) must be emitted");
  for(const st of [s,b]){verify(st);assert.equal(st.flags.DF,1,"DF remains set after string operation");}
 });
 
