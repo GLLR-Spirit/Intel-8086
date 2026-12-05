@@ -114,9 +114,10 @@ const segmentRepeatCases=[
  ],st=>{assert.equal(st.reg.CX,0);assert.equal(st.reg.SI,0x00FF);assert.equal(st.reg.DI,0x01FF);assert.equal(st.flags.ZF,0);}]
 ];
 for(const [name,lines,verify] of segmentRepeatCases)test(name+" (source + binary)",()=>{
- const {s,b,bytes}=both(lines.join("\\n"));
+ const {s,b,bytes}=both(lines.join("\n"));
  assert.ok(bytes.includes(0x36),"SS segment override prefix (36h) must be emitted");
  assert.ok(bytes.includes(0xF3),"REP/REPE prefix (F3h) must be emitted");
  for(const st of [s,b]){verify(st);assert.equal(st.flags.DF,1,"DF remains set after combined prefixes");}
 });
 console.log("8086 repeated string segment-interaction audit: "+segmentRepeatCases.length+" scenarios.");
+if(failed)process.exit(1);
