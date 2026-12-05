@@ -229,7 +229,7 @@ jobs:
       - name: Install Playwright
         run: |
           npm init -y
-          npm install --no-save --package-lock=false playwright
+          npm install --no-save --package-lock=false playwright axe-core
       - name: Install Chromium, Firefox, WebKit and system dependencies
         run: npx playwright install --with-deps chromium firefox webkit
       - name: Start local static server
@@ -249,6 +249,8 @@ jobs:
         run: BROWSER=chromium node tests/level3-browser-audit.cjs
       - name: Capture throttled mobile performance diagnostic baseline
         run: node tests/performance-baseline.cjs
+      - name: Capture axe accessibility diagnostics across all site views
+        run: node tests/accessibility-axe-audit.cjs
       - name: Run full Firefox browser audit
         run: BROWSER=firefox node tests/level3-browser-audit.cjs
       - name: Run full WebKit browser audit
