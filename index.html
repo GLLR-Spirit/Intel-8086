@@ -77,6 +77,9 @@ textarea#code{min-height:300px;height:100%;resize:vertical;overflow:auto;white-s
 @media(max-width:600px){#view-tools .grid2{grid-template-columns:minmax(0,1fr)!important}#view-tools .grid2>.panel{width:100%;min-width:0;max-width:100%}#view-tools .head{min-width:0;max-width:100%}#view-tools .head p{max-width:100%;overflow-wrap:anywhere}}
 
 @media(max-width:900px){#view-tools .grid2{grid-template-columns:minmax(0,1fr)!important}#view-tools .project-form-grid{grid-template-columns:minmax(0,1fr)}#view-tools .project-form-grid>*{min-width:0}#view-tools .project-form-grid input{width:100%;min-width:0;max-width:100%;box-sizing:border-box}}
+
+/* The editor textarea suppresses the global outline; restore a visible keyboard focus ring. */
+textarea#code:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
 </style></head><body><div class="shell">
 <a class="skip-link" href="#main-content">Aller au contenu principal</a>
 <header class="top"><div class="brand"><div class="logo">86</div><div><h1>Intel 8086 Lab</h1><small>Comprendre · Programmer · Expérimenter</small></div></div><div class="actions"><button type=button class="btn" id="clearProgress">Effacer progression</button><button type=button class="btn primary" id="openLab">Ouvrir l'atelier</button></div></header>
