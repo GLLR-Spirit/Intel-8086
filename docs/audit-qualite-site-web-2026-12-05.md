@@ -55,25 +55,18 @@ L'artefact de performance a été récupéré et lu :
 
 Ces chiffres proviennent d'une exécution CI unique et ne représentent pas des mesures terrain. Le LCP est observé tôt alors que `DOMContentLoaded` est tardif ; il faut examiner la séquence d'initialisation et répéter les mesures avant de conclure à un goulot précis.
 
-L'audit axe-core a trouvé 8 violations par vue agrégée, affectant 14 nœuds :
-- Région non nommée pour le hero et le sélecteur de mode, répétée dans les six vues.
-- Un niveau de titre sauté dans le bloc de réponse argumentée des exercices.
-- Une zone défilante ASCII sans accès clavier.
+L'audit axe-core initial avait trouvé 8 violations agrégées, affectant 14 nœuds. Les corrections ont été appliquées (régions nommées, hiérarchie de titres, table ASCII accessible au clavier), puis vérifiées dans le workflow **47524022355** : **0 violation et 0 nœud affecté** dans les six vues. axe-core signale toutefois un contrôle `color-contrast` incomplet dans chacune des vues ; les éléments nécessitent une revue manuelle, ce résultat n'est pas un succès de contraste.
 
-Correctifs ajoutés sur la branche :
-- Hero et choix du mode convertis en régions nommées.
-- Titre de réponse argumentée remonté de `h4` à `h3`.
-- Zone ASCII dotée de `role=region`, d'un nom accessible et de `tabindex=0`.
-- Assertions structurelles ajoutées pour empêcher les régressions.
+La seconde mesure de performance sur le même profil a donné : réponse initiale 152 ms, `DOMContentLoaded` 3 901 ms, `load` 3 902 ms, LCP 360 ms, CLS 0, tâche longue maximale 138 ms et durée maximale observée pour les événements appartenant à l'interaction simulée : 48 ms. Aucun fichier ressource externe n'a été transféré (le document est autonome). Ces chiffres varient d'une exécution CI à l'autre et ne sont pas des mesures terrain.
 
-Le prochain workflow doit confirmer que ces violations ont disparu. L'artefact axe initial reste conservé dans l'historique CI.
+Le diagnostic est encore renforcé pour recueillir les durées CDP `ScriptDuration`, `TaskDuration`, `LayoutDuration` et `RecalcStyleDuration`. Ces mesures aideront à déterminer si l'initialisation JavaScript explique une part significative du délai de `DOMContentLoaded`, avant toute modification de l'architecture du script.
 
 ## Vérifications restant à approfondir
 
 | Domaine | Travail restant |
 |---|---|
 | Compatibilité navigateurs | Audit automatisé Chromium, Firefox et WebKit réussi ; reste à effectuer une vérification manuelle sur Safari macOS/iOS et appareils réels |
-| CI / dépendances | Les actions GitHub ont été mises à jour vers `actions/checkout@v7.0.1`, `actions/setup-node@v7.2.0` et `actions/upload-artifact@v7.0.2`, dont les manifestes déclarent Node.js 24. La CI du commit `44b09d7ccdee4bb14c859bad6af297e8451da64b` a réussi en 3/3 jobs. Les avertissements Node.js 20, `punycode` et `url.parse` observés dans les anciens journaux ne réapparaissent plus ; seul subsiste un message informatif de configuration Git sur le nom de branche par défaut. |
+| CI / dépendances | Les actions GitHub ont été mises à jour vers `actions/checkout@v7.0.1`, `actions/setup-node@v7.2.0` et `actions/upload-artifact@v7.0.2`, dont les manifestes déclarent Node.js 24. La CI du commit `44b09d7ccdee4bb14c859bad6af297e8451da64b` a réussi en 3/3 jobs. Le workflow `47524022355` a également réussi en 3/3 jobs, y compris les correctifs d'accessibilité et les audits des trois moteurs. Les avertissements Node.js 20, `punycode` et `url.parse` observés dans les anciens journaux ne réapparaissent plus ; seul subsiste un message informatif de configuration Git sur le nom de branche par défaut. |
 | Références externes | Le PDF PUCRS est reconnu comme document PDF de 208 pages ; l'outil de consultation n'a pas pu vérifier les deux autres PDF externes. Les trois liens GitHub de documentation existent bien sur `main` ; la disponibilité des PDF reste à confirmer par un test HTTP indépendant |
 | Accessibilité automatisée | Un diagnostic axe-core est ajouté sur les six vues principales (cours, éditeur, références, exercices, projets, outils), avec règles WCAG 2.0/2.1 A/AA et bonnes pratiques. L'artefact `artifacts/accessibility-axe-audit.json` recense les violations, éléments concernés et contrôles incomplets. Cette première passe est diagnostique ; les résultats doivent être triés et corrigés avant de définir des seuils bloquants. |
 | Lecteurs d'écran | Effectuer une revue manuelle avec lecteurs d'écran et navigation vocale ; axe-core ne remplace pas cette vérification |
