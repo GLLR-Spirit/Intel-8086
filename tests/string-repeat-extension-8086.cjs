@@ -36,7 +36,7 @@ const cases=[
  assert.equal(st.reg.CX,1);assert.equal(st.reg.DI,0x0204);assert.equal(st.flags.ZF,1);}]
 ];
 for(const [name,lines,verify] of cases)test(name+" (source + binary)",()=>{
- const {s,b,bytes}=both(lines.join("\n"));
+ const {s,b,bytes,a}=both(lines.join("\n"));
  const expectedPrefix=name.startsWith("REPNE")?0xF2:0xF3;
  const repeatLine=lines.find(line=>/^(?:REP|REPE|REPNE)\s+(?:MOVS|LODS|STOS|CMPS|SCAS)[BW]$/i.test(line));
  const encoded=a.rows.find(row=>row.instruction.trim().toUpperCase()===repeatLine.toUpperCase());
@@ -90,7 +90,7 @@ const directionCases=[
  ],st=>{assert.equal(st.reg.CX,0);assert.equal(st.reg.DI,0x01FE);assert.equal(st.flags.ZF,1);}]
 ];
 for(const [name,lines,verify] of directionCases)test(name+" (source + binary)",()=>{
- const {s,b,bytes}=both(lines.join("\n"));
+ const {s,b,bytes,a}=both(lines.join("\n"));
  const expectedPrefix=name.startsWith("REPNE")?0xF2:0xF3;
  const repeatLine=lines.find(line=>/^(?:REP|REPE|REPNE)\s+(?:MOVS|LODS|STOS|CMPS|SCAS)[BW]$/i.test(line));
  const encoded=a.rows.find(row=>row.instruction.trim().toUpperCase()===repeatLine.toUpperCase());
@@ -120,7 +120,7 @@ const segmentRepeatCases=[
  ],st=>{assert.equal(st.reg.CX,0);assert.equal(st.reg.SI,0x00FF);assert.equal(st.reg.DI,0x01FF);assert.equal(st.flags.ZF,0);}]
 ];
 for(const [name,lines,verify] of segmentRepeatCases)test(name+" (source + binary)",()=>{
- const {s,b,bytes}=both(lines.join("\n"));
+ const {s,b,bytes,a}=both(lines.join("\n"));
  const repeatedLine=lines.find(line=>/^SS:\s+REP(?:E)?\s+/i.test(line));
  const encoded=a.rows.find(row=>row.instruction.trim().toUpperCase()===repeatedLine.toUpperCase());
  assert.ok(encoded,"assembled SS-prefixed repeated-string row exists");
