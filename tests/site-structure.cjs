@@ -32,9 +32,9 @@ function contrastRatio(foreground, background) {
   const b = relativeLuminance(background);
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 }
-const gutterRule = (css.match(/\.editor-gutter\\s*\\{([^}]+)\\}/) || [])[1] || "";
-const gutterForeground = (gutterRule.match(/color:\\s*(#[0-9a-f]{6})/i) || [])[1];
-const gutterBackground = (gutterRule.match(/background:\\s*(#[0-9a-f]{6})/i) || [])[1];
+const gutterRule = (css.match(/\.editor-gutter\s*\{([^}]+)\}/) || [])[1] || "";
+const gutterForeground = (gutterRule.match(/color:\s*(#[0-9a-f]{6})/i) || [])[1];
+const gutterBackground = (gutterRule.match(/background:\s*(#[0-9a-f]{6})/i) || [])[1];
 assert.ok(gutterForeground && gutterBackground, "Editor line numbers must have explicit foreground and background colors");
 assert.ok(contrastRatio(gutterForeground, gutterBackground) >= 4.5,
   "Editor line numbers must meet WCAG AA contrast for normal-sized text");
