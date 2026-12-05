@@ -19,6 +19,7 @@ assert.match(markup, /<footer\b/i, "Footer landmark is required");
 assert.match(markup, /class=["']skip-link["'] href=["']#main-content["']/, "Keyboard skip navigation is required");
 assert.match(markup, /<main[^>]*id=["']main-content["'][^>]*tabindex=["']-1["']/, "Skip navigation target must be programmatically focusable");
 assert.match(markup, /:focus-visible/, "Keyboard focus indicators are required");
+assert.match(markup, /textarea#code:focus-visible/, "The code editor must retain a visible keyboard focus indicator");
 
 const ids = [...markup.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]);
 const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
