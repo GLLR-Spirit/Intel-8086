@@ -251,6 +251,8 @@ jobs:
         run: node tests/performance-baseline.cjs
       - name: Capture axe accessibility diagnostics across all site views
         run: node tests/accessibility-axe-audit.cjs
+      - name: Sample rendered text contrast against actual page pixels
+        run: node tests/rendered-contrast-sampling.cjs
       - name: Run full Firefox browser audit
         run: BROWSER=firefox node tests/level3-browser-audit.cjs
       - name: Run full WebKit browser audit
