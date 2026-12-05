@@ -56,6 +56,7 @@ const { chromium } = require("playwright");
   });
 
   const client = await page.context().newCDPSession(page);
+  await client.send("Performance.enable");
   await client.send("Network.enable");
   await client.send("Network.emulateNetworkConditions", {
     offline: false,
@@ -78,7 +79,9 @@ const { chromium } = require("playwright");
   await firstLesson.click();
   await page.waitForTimeout(150);
 
-  const metrics = await page.evaluate(() => {
+  const cdpPerformance = await client.send("Performance.getMetrics");
+  const cdpMetricMap = Object.fromEntries(cdpPerformance.metrics.map(metric => [metric.name, metric.value]));
+  const metrics = await page.evaluate((cdpMetricMap) => {
     const nav = performance.getEntriesByType("navigation")[0];
     const resources = performance.getEntriesByType("resource");
     return {
@@ -98,9 +101,16 @@ const { chromium } = require("playwright");
       cls: Number(window.__performanceAudit.cls.toFixed(4)),
       longTasks: window.__performanceAudit.longTasks,
       eventTiming: window.__performanceAudit.eventTiming,
+      maxInteractionEventDuration: Math.max(0, ...window.__performanceAudit.eventTiming.filter(entry => entry.interactionId > 0).map(entry => entry.duration)),
+      cdp: {
+        scriptDurationSeconds: cdpMetricMap.ScriptDuration ?? null,
+        taskDurationSeconds: cdpMetricMap.TaskDuration ?? null,
+        layoutDurationSeconds: cdpMetricMap.LayoutDuration ?? null,
+        recalcStyleDurationSeconds: cdpMetricMap.RecalcStyleDuration ?? null
+      },
       documentReadyState: document.readyState
     };
-  });
+  }, cdpMetricMap);
 
   await browser.close();
   assert.equal(metrics.documentReadyState, "complete");
