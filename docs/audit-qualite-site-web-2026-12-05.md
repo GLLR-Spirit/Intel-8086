@@ -1,0 +1,52 @@
+# Audit qualité du site web — 5 décembre 2026
+
+## Périmètre
+
+Audit du site statique Intel 8086 Lab, à partir de la branche `improve/website-quality-2026-12-05`. Le dépôt reste une application HTML/CSS/JavaScript autonome ; cet audit ne modifie pas le périmètre fonctionnel du processeur.
+
+## Anomalies détectées et corrigées
+
+| Domaine | Constat initial | Correction |
+|---|---|---|
+| Thème CSS | Quatre propriétés utilisées sans définition : `--p3`, `--text`, `--panel`, `--soft` | Définition de tokens cohérents avec la palette existante |
+| Sémantique HTML | 61 boutons sans type explicite | Ajout de `type=button`, y compris dans les fragments HTML générés par JavaScript |
+| Accessibilité clavier | La règle `outline: 0` de l'éditeur masquait l'indicateur de focus global | Ajout d'un indicateur `:focus-visible` spécifique à l'éditeur |
+| Référencement / partage | Description générale et absence de métadonnées Open Graph/Twitter | Description enrichie et métadonnées de partage social |
+| Prévention des régressions | Les contrôles précédents n'étaient pas tous protégés par le test structurel | Assertions CI sur les tokens CSS, les types de boutons, les métadonnées et le focus de l'éditeur |
+
+## Contrôles exécutés
+
+Les contrôles suivants ont réussi sur le commit `740ee85581af1a842ebbee995453cbd81562383e`, workflow GitHub Actions **#2352** :
+
+- `simulator-smoke-tests` : réussite.
+- `course-browser-audit` : réussite.
+- `Certification intégrale EX01–EX48` : réussite.
+- Noms accessibles des contrôles, ordre clavier naturel et navigation clavier.
+- Contrôle responsive des vues principales à 320, 390, 768 et 1280 px.
+- Ergonomie de l'éditeur : numéros de ligne, métriques, sauvegarde locale, indentation, raccourcis clavier et exécution.
+- Outils : validation des entrées, calcul d'adresse 20 bits, table ASCII et résistance à l'injection HTML.
+- Sauvegarde/restauration JSON, stockage local indisponible et espace projets.
+- Démonstrations interactives du cours et parcours des 36 chapitres.
+- Exercices : filtres, corrections et contrats de méthode.
+
+**Résultat CI : 3 jobs sur 3 réussis.** Ces résultats attestent les scénarios effectivement testés ; ils ne constituent pas une certification exhaustive de toutes les configurations de navigateur ou de tous les usages.
+
+## Vérifications restant à approfondir
+
+| Domaine | Travail restant |
+|---|---|
+| Compatibilité navigateurs | Répéter les parcours sur Firefox et Safari/WebKit ; le workflow actuel utilise Chromium |
+| Lecteurs d'écran | Effectuer une revue manuelle avec lecteurs d'écran et navigation vocale |
+| Contraste | Mesurer systématiquement les contrastes de tous les états et composants générés, selon WCAG |
+| Performance | Mesurer LCP, INP et CLS sur appareils modestes et connexions lentes ; établir un budget de performance |
+| Référencement | Vérifier l'URL canonique réellement publiée, l'indexabilité et les aperçus sociaux sur la version hébergée |
+| Liens externes | Vérifier périodiquement la disponibilité des manuels et références externes |
+| Stockage local | Compléter les tests de quota, navigation privée et récupération après interruption sur plusieurs moteurs |
+
+## État de livraison
+
+- Branche : `improve/website-quality-2026-12-05`
+- PR : [#47 — Improve website quality, accessibility and metadata](https://github.com/GLLR-Spirit/Intel-8086/pull/47)
+- PR maintenue en brouillon pendant la poursuite de l'audit.
+- `main` n'a pas été modifiée directement.
+- Aucun déploiement n'a été lancé.
