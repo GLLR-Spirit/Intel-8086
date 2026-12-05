@@ -63,7 +63,12 @@ const axe = require("axe-core");
     affectedNodeCount: summary.affectedNodeCount,
     byView: scans.map(scan => ({
       view: scan.view,
-      violations: scan.violations.map(item => ({ id: item.id, impact: item.impact, nodes: item.nodes.length }))
+      violations: scan.violations.map(item => ({ id: item.id, impact: item.impact, nodes: item.nodes.length })),
+      incomplete: scan.incomplete.map(item => ({
+        id: item.id,
+        impact: item.impact,
+        nodes: item.nodes.map(node => ({ target: node.target, summary: node.failureSummary }))
+      }))
     })),
     pageErrors
   }, null, 2));
