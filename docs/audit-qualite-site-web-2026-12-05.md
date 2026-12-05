@@ -189,7 +189,7 @@ L'inspection de `index.html` confirme la présence de `title`, `description`, `o
 
 La PR reste en brouillon ; aucune fusion vers `main` et aucun déploiement n'ont été effectués.
 
-## Validation finale du commit abb f8f0 — workflow 47560573595
+## Validation finale du commit abbf8f0 — workflow 47560573595
 
 Le commit réellement contrôlé est `abbf8f004b5f4b41c7588cf8aa567ce88e1e0121`. Le workflow GitHub Actions **47560573595** est terminé avec la conclusion **success** : les trois jobs sont réussis.
 
