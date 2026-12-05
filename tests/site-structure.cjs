@@ -24,7 +24,7 @@ assert.match(markup, /<section[^>]*class=["']mode["'][^>]*aria-label=/i,
   "The learning-mode selector must have a named region landmark");
 assert.match(markup, /class=["']table-wrap["'][^>]*role=["']region["'][^>]*aria-label=[^>]*tabindex=["']0["']/i,
   "The scrollable ASCII table must be keyboard reachable and named");
-assert.match(html, /<h3>Réponse argumentée<\\/h3>/,
+assert.match(html, /<h3>Réponse argumentée<\/h3>/,
   "Dynamically generated exercise reasoning must follow the heading hierarchy");
 assert.match(markup, /class=["']skip-link["'] href=["']#main-content["']/, "Keyboard skip navigation is required");
 assert.match(markup, /<main[^>]*id=["']main-content["'][^>]*tabindex=["']-1["']/, "Skip navigation target must be programmatically focusable");
