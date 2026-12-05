@@ -22,6 +22,8 @@ assert.match(markup, /class=["']skip-link["'] href=["']#main-content["']/, "Keyb
 assert.match(markup, /<main[^>]*id=["']main-content["'][^>]*tabindex=["']-1["']/, "Skip navigation target must be programmatically focusable");
 assert.match(markup, /:focus-visible/, "Keyboard focus indicators are required");
 assert.match(markup, /textarea#code:focus-visible/, "The code editor must retain a visible keyboard focus indicator");
+const css = (markup.match(/<style>([\s\S]*?)<\/style>/i) || [])[1] || "";
+
 function relativeLuminance(hex) {
   const channels = hex.replace(/^#/, "").match(/../g).map(value => parseInt(value, 16) / 255);
   const linear = channels.map(value => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
@@ -75,7 +77,6 @@ const unsafeLinks = [...markup.matchAll(/<a\b([^>]*)>/gi)].filter(match =>
 assert.equal(unsafeLinks.length, 0, "External tabs must use rel=noopener");
 
 
-const css = (markup.match(/<style>([\s\S]*?)<\/style>/i) || [])[1] || "";
 const cssVariables = new Set([...css.matchAll(/--([\w-]+)\s*:/g)].map(match => match[1]));
 const undefinedCssVariables = [...new Set([...css.matchAll(/var\(--([\w-]+)/g)]
   .map(match => match[1]).filter(name => !cssVariables.has(name)))];
